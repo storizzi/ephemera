@@ -53,6 +53,15 @@ All notable changes to Ephemera are documented here.
   (Swift, `CalendarSystem`).  The Kotlin binding does not have them yet.
   No change to any existing result.
 
+- **`tools/subset_minor.py`**: cuts a smaller minor-planet file out of
+  `eph-minor.bin` or `eph-minor-1000.bin` with just the bodies an
+  application needs (`--numbers 10,16,433,1221`: 146 kB instead of 5.7 MB),
+  copying their records and Chebyshev data byte for byte, so positions are
+  bit-identical; `--list` shows what a file holds.  Standard library only.
+  `make test` (and `ctest` where Python 3 is found) checks a subset with
+  `tests/test_minor_subset.cpp`.  No change to the library or the data
+  files.
+
 ## 1.0.2
 
 ### Documentation
