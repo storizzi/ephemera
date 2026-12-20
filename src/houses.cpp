@@ -126,13 +126,15 @@ int eph_asc_mc(double jd_ut, const eph_observer* obs, double* asc,
     return 0;
 }
 
-int eph_houses(double jd_ut, const eph_observer* obs, int sys,
-               double cusps[12]) {
-    if (!obs || !cusps) return -1;
-    const double eps = true_obliquity(jd_ut);
-    const double ramc = eph::normalize(eph::gast_degrees(jd_ut) * eph::DEG +
-                                       obs->longitude);
-    const double phi = obs->latitude;
+}  // extern "C"
+
+namespace {
+
+/* The cusps of every system from the local sidereal frame: RAMC, latitude
+ * and true obliquity (radians). */
+int houses_frame(double ramc, double phi, double eps, int sys,
+                 double cusps[12]) {
+    if (!cusps) return -1;
     double asc, mc;
     compute_asc_mc(ramc, phi, eps, asc, mc);
     const double third = eph::PI / 6; /* 30 degrees */
@@ -146,7 +148,7 @@ int eph_houses(double jd_ut, const eph_observer* obs, int sys,
                 !placidus_cusp(ramc, phi, eps, 2.0 / 3, true, c12) ||
                 !placidus_cusp(ramc, phi, eps, 1.0 / 3, false, c2) ||
                 !placidus_cusp(ramc, phi, eps, 2.0 / 3, false, c3)) {
-                eph_houses(jd_ut, obs, EPH_HOUSES_PORPHYRY, cusps);
+                houses_frame(ramc, phi, eps, EPH_HOUSES_PORPHYRY, cusps);
                 return 1;
             }
             complete(asc, mc, c11, c12, c2, c3, cusps);
@@ -158,7 +160,7 @@ int eph_houses(double jd_ut, const eph_observer* obs, int sys,
              * times (and the MC is the Ascendant when it rose). */
             const double dsa = semi_arc(ecliptic_declination(mc, eps), phi);
             if (polar || dsa < 0.0) {
-                eph_houses(jd_ut, obs, EPH_HOUSES_PORPHYRY, cusps);
+                houses_frame(ramc, phi, eps, EPH_HOUSES_PORPHYRY, cusps);
                 return 1;
             }
             complete(asc, mc, ascendant(ramc - 2 * dsa / 3, phi, eps),
@@ -189,7 +191,7 @@ int eph_houses(double jd_ut, const eph_observer* obs, int sys,
              * right ascension. */
             const double dsa = semi_arc(ecliptic_declination(asc, eps), phi);
             if (dsa < 0.0) {
-                eph_houses(jd_ut, obs, EPH_HOUSES_PORPHYRY, cusps);
+                houses_frame(ramc, phi, eps, EPH_HOUSES_PORPHYRY, cusps);
                 return 1;
             }
             const double nsa = eph::PI - dsa;
@@ -273,13 +275,9 @@ int eph_houses(double jd_ut, const eph_observer* obs, int sys,
     return 0;
 }
 
-int eph_house_angles(double jd_ut, const eph_observer* obs, eph_angles* out) {
-    if (!obs || !out) return -1;
+int angles_frame(double ramc, double phi, double eps, eph_angles* out) {
+    if (!out) return -1;
     std::memset(out, 0, sizeof *out); /* reserved fields stay zero */
-    const double eps = true_obliquity(jd_ut);
-    const double ramc = eph::normalize(eph::gast_degrees(jd_ut) * eph::DEG +
-                                       obs->longitude);
-    const double phi = obs->latitude;
     double asc, mc;
     compute_asc_mc(ramc, phi, eps, asc, mc);
     const double ce = std::cos(eps), se = std::sin(eps);
@@ -308,6 +306,52 @@ int eph_house_angles(double jd_ut, const eph_observer* obs, eph_angles* out) {
     out->co_ascendant_munkasey = eph::normalize(std::atan2(
         std::sin(ra), std::cos(ra) * ce - se * std::tan(eph::PI / 2 - phi)));
     return 0;
+}
+
+/* The ARMC entry points take any angles a caller computed: reject what
+ * no frame can have. */
+bool finite_frame(double armc, double lat, double eps) {
+    return std::isfinite(armc) && std::isfinite(lat) && std::isfinite(eps) &&
+           std::fabs(lat) <= eph::PI / 2 && std::fabs(eps) < eph::PI / 2;
+}
+
+/* RAMC of a chart: Greenwich apparent sidereal time plus the longitude. */
+double chart_ramc(double jd_ut, const eph_observer* obs) {
+    return eph::normalize(eph::gast_degrees(jd_ut) * eph::DEG + obs->longitude);
+}
+
+}  // namespace
+
+extern "C" {
+
+int eph_houses(double jd_ut, const eph_observer* obs, int sys,
+               double cusps[12]) {
+    if (!obs || !cusps) return -1;
+    return houses_frame(chart_ramc(jd_ut, obs), obs->latitude,
+                        true_obliquity(jd_ut), sys, cusps);
+}
+
+int eph_houses_armc(double armc, double latitude, double obliquity,
+                    int system, double cusps[12]) {
+    if (!cusps || !finite_frame(armc, latitude, obliquity)) return -1;
+    return houses_frame(eph::normalize(armc), latitude, obliquity, system,
+                        cusps);
+}
+
+int eph_house_angles(double jd_ut, const eph_observer* obs, eph_angles* out) {
+    if (!obs || !out) return -1;
+    return angles_frame(chart_ramc(jd_ut, obs), obs->latitude,
+                        true_obliquity(jd_ut), out);
+}
+
+int eph_house_angles_armc(double armc, double latitude, double obliquity,
+                          eph_angles* out) {
+    if (!out) return -1;
+    if (!finite_frame(armc, latitude, obliquity)) {
+        std::memset(out, 0, sizeof *out);
+        return -1;
+    }
+    return angles_frame(eph::normalize(armc), latitude, obliquity, out);
 }
 
 double eph_house_position(const double cusps[12], double longitude) {

@@ -378,6 +378,19 @@ typedef struct {
 int eph_house_angles(double jd_ut, const eph_observer* observer,
                      eph_angles* out);
 
+/* eph_houses and eph_house_angles from the local sidereal frame instead
+ * of a time and place: armc is the right ascension of the MC (local
+ * apparent sidereal time, radians), latitude the geographic latitude and
+ * obliquity the true obliquity of the ecliptic (radians).  Use them for
+ * charts cast from a frame (composites, progressed or solar-arc angles,
+ * charts for a given sidereal time).  eph_houses(jd_ut, observer, ...)
+ * equals eph_houses_armc(armc, observer->latitude, eph_true_obliquity(jd_ut),
+ * ...) with armc = eph_sidereal_time(jd_ut) + observer->longitude, wrapped.
+ * Same return values; -1 also for a non-finite angle, |latitude| > 90
+ * degrees or |obliquity| >= 90 degrees.  Since 1.1. */
+int eph_houses_armc(double armc, double latitude, double obliquity, int system, double cusps[12]);
+int eph_house_angles_armc(double armc, double latitude, double obliquity, eph_angles* out);
+
 /* House position of an ecliptic longitude (radians) in the given cusps:
  * 1.0 at the start of house 1 up to 12.999..., linear in longitude within
  * each house.  (Swiss Ephemeris' swe_house_pos also uses the latitude for

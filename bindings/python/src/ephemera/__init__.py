@@ -674,6 +674,33 @@ def house_angles(jd_ut: float, lon: float, lat: float) -> HouseAngles:
     return HouseAngles(*(getattr(out, f) * DEG for f, _ in _n.Angles._fields_))
 
 
+def houses_info_armc(armc: float, lat: float, obliquity: float,
+                     system: int = HouseSystem.PORPHYRY) -> Optional[HousesInfo]:
+    """houses_info() from the local sidereal frame: ARMC (local apparent
+    sidereal time), latitude and true obliquity, degrees.  None on bad
+    arguments.  Since 1.1."""
+    cusps = (c_double * 12)()
+    rc = _lib.eph_houses_armc(armc * _RAD, lat * _RAD, obliquity * _RAD, system, cusps)
+    if rc < 0:
+        return None
+    return HousesInfo([c * DEG for c in cusps], rc == 1)
+
+
+def houses_armc(armc: float, lat: float, obliquity: float,
+                system: int = HouseSystem.PORPHYRY) -> Optional[List[float]]:
+    """houses() from ARMC, latitude and true obliquity (degrees)."""
+    info = houses_info_armc(armc, lat, obliquity, system)
+    return info.cusps if info else None
+
+
+def house_angles_armc(armc: float, lat: float, obliquity: float) -> Optional[HouseAngles]:
+    """house_angles() from ARMC, latitude and true obliquity (degrees)."""
+    out = _n.Angles()
+    if _lib.eph_house_angles_armc(armc * _RAD, lat * _RAD, obliquity * _RAD, byref(out)) != 0:
+        return None
+    return HouseAngles(*(getattr(out, f) * DEG for f, _ in _n.Angles._fields_))
+
+
 def house_position(cusps: List[float], lon: float) -> float:
     """House 1.0 .. 12.999 of a longitude, given cusps from houses()."""
     arr = (c_double * 12)(*(c * _RAD for c in cusps))

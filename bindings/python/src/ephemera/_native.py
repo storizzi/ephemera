@@ -141,6 +141,8 @@ _SIGNATURES = {
     "eph_asc_mc": (I, [D, POBS, PD, PD]),
     "eph_houses": (I, [D, POBS, I, PD]),
     "eph_house_angles": (I, [D, POBS, POINTER(Angles)]),
+    "eph_houses_armc": (I, [D, D, D, I, PD]),
+    "eph_house_angles_armc": (I, [D, D, D, POINTER(Angles)]),
     "eph_house_position": (D, [PD, D]),
     # phenomena, eclipses
     "eph_phenomena_tt": (I, [I, D, POINTER(Phenomena)]),

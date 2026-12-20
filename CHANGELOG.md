@@ -2,6 +2,23 @@
 
 All notable changes to Ephemera are documented here.
 
+## Unreleased
+
+### Added
+
+- **Houses from the sidereal frame.** `eph_houses_armc` and
+  `eph_house_angles_armc` cast the cusps and angles from the RAMC, the
+  latitude and the true obliquity instead of a time and place, for charts
+  that have a frame but no single instant (composites, progressed and
+  directed angles, a chart for a given sidereal time).  Bindings:
+  `housesArmc`, `housesInfoArmc`, `houseAnglesArmc` (JavaScript),
+  `houses_armc`, `houses_info_armc`, `house_angles_armc` (Python),
+  `Ephemera.houses(armc:latitude:obliquity:)` and friends (Swift).  The
+  Kotlin binding does not have them yet.  No change to any existing result:
+  `eph_houses` and `eph_house_angles` now call the same code and give
+  bit-identical cusps (checked in `tests/test_houses.cpp` for every system
+  over 35,672 frames, -2000 to 3000, latitudes ±89°).
+
 ## 1.0.2
 
 ### Documentation

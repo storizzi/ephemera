@@ -348,6 +348,25 @@ function wrapInstance(instance) {
       return { ascendant, mc, armc, vertex, equatorialAscendant, coAscendantKoch,
                coAscendantMunkasey, polarAscendant };
     },
+    // houses(), housesInfo() and houseAngles() from the local sidereal frame:
+    // ARMC, latitude and true obliquity (degrees) instead of a time and place.
+    housesArmc(armcDeg, latDeg, obliquityDeg, system = HouseSystem.Porphyry) {
+      const info = this.housesInfoArmc(armcDeg, latDeg, obliquityDeg, system);
+      return info ? info.cusps : null;
+    },
+    housesInfoArmc(armcDeg, latDeg, obliquityDeg, system = HouseSystem.Porphyry) {
+      const rc = e.eph_houses_armc(armcDeg / DEG, latDeg / DEG, obliquityDeg / DEG, system, scratch);
+      return rc >= 0
+        ? { cusps: Array.from(f64(scratch, 12), (c) => c * DEG), fallback: rc === 1 } : null;
+    },
+    houseAnglesArmc(armcDeg, latDeg, obliquityDeg) {
+      if (e.eph_house_angles_armc(armcDeg / DEG, latDeg / DEG, obliquityDeg / DEG, scratch) !== 0)
+        return null;
+      const [ascendant, mc, armc, vertex, equatorialAscendant, coAscendantKoch,
+             coAscendantMunkasey, polarAscendant] = Array.from(f64(scratch, 8), (x) => x * DEG);
+      return { ascendant, mc, armc, vertex, equatorialAscendant, coAscendantKoch,
+               coAscendantMunkasey, polarAscendant };
+    },
     // House (1.0 .. 12.999) of an ecliptic longitude, cusps from houses().
     housePosition(cusps, lonDeg) {
       const view = f64(scratch, 12);

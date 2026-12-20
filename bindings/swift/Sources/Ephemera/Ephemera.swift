@@ -569,6 +569,33 @@ extension Ephemera {
                            polarAscendant: a.polar_ascendant * deg)
     }
 
+    /// `housesInfo` from the local sidereal frame: ARMC (local apparent
+    /// sidereal time), latitude and true obliquity, degrees.  Since 1.1.
+    public static func housesInfo(armc: Double, latitude: Double, obliquity: Double,
+                                  system: HouseSystem = .porphyry) -> HousesInfo? {
+        var cusps = [Double](repeating: 0, count: 12)
+        let rc = eph_houses_armc(armc * rad, latitude * rad, obliquity * rad, system.rawValue, &cusps)
+        guard rc >= 0 else { return nil }
+        return HousesInfo(cusps: cusps.map { $0 * deg }, fallback: rc == 1)
+    }
+
+    /// Twelve cusps from ARMC, latitude and true obliquity (degrees); nil on bad arguments.
+    public static func houses(armc: Double, latitude: Double, obliquity: Double,
+                              system: HouseSystem = .porphyry) -> [Double]? {
+        housesInfo(armc: armc, latitude: latitude, obliquity: obliquity, system: system)?.cusps
+    }
+
+    /// `houseAngles` from ARMC, latitude and true obliquity (degrees); nil on bad arguments.
+    public static func houseAngles(armc: Double, latitude: Double, obliquity: Double) -> HouseAngles? {
+        var a = eph_angles()
+        guard eph_house_angles_armc(armc * rad, latitude * rad, obliquity * rad, &a) == 0 else { return nil }
+        return HouseAngles(ascendant: a.ascendant * deg, mc: a.mc * deg, armc: a.armc * deg,
+                           vertex: a.vertex * deg, equatorialAscendant: a.equatorial_ascendant * deg,
+                           coAscendantKoch: a.co_ascendant_koch * deg,
+                           coAscendantMunkasey: a.co_ascendant_munkasey * deg,
+                           polarAscendant: a.polar_ascendant * deg)
+    }
+
     /// House 1.0 ..< 13.0 of a longitude, given cusps from `houses`.
     public static func housePosition(cusps: [Double], longitude: Double) -> Double {
         let c = cusps.map { $0 * rad }
