@@ -33,6 +33,9 @@ export declare const Body: {
   readonly Admetos: 25;
   readonly Vulkanus: 26;
   readonly Poseidon: 27;
+  /** Interpolated ("natural") lunar apogee: a smooth curve through the
+   * Moon's actual apogee passages (since 1.1). */
+  readonly IntpLilith: 100;
 };
 export type Body = (typeof Body)[keyof typeof Body] | number; // or a minor-planet id
 

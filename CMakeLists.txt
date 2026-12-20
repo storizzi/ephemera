@@ -53,6 +53,7 @@ add_library(ephemeris STATIC
     src/minor.cpp
     src/horizon.cpp
     src/houses_more.cpp
+    src/apsides.cpp
     ${EMBED_SRC}
     data/delta_t_data.cpp
 )

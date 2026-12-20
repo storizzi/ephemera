@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "../include/ephemeris/ephemeris.h"
+
 namespace eph {
 
 constexpr double PI = 3.14159265358979323846;
@@ -328,6 +330,18 @@ bool uranian_position(int body, double jd_tt, bool apparent, double& lon,
  * system it does not handle. */
 int more_houses(int sys, double ramc, double phi, double eps, double asc,
                 double mc, const double porphyry[12], double cusps[12]);
+
+/* The interpolated lunar apogee (src/apsides.cpp): the position of
+ * EPH_INTP_LILITH; for tools/fit_apsides.cpp, the k-th actual apogee after
+ * J2000 (its instant, TT, and the Moon's longitude and latitude minus the
+ * mean apogee's there, radians), its mean instant, and the series' terms. */
+bool interpolated_apsis(int body, double jd_tt, bool apparent,
+                        bool need_speeds, eph_position* out);
+bool apogee_passage(int k, double& t, double& dl, double& db);
+double apogee_seed(int k);
+int apogee_features(double jd_tt, double* f);
+int apogee_harmonics();
+inline bool is_interpolated_apsis(int body) { return body == EPH_INTP_LILITH; }
 
 }  // namespace eph
 

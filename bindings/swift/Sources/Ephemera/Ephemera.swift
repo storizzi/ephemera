@@ -56,6 +56,9 @@ extension Ephemera {
         public static let admetos = Body(rawValue: 25)
         public static let vulkanus = Body(rawValue: 26)
         public static let poseidon = Body(rawValue: 27)
+        /// The interpolated ("natural") lunar apogee: a smooth curve
+        /// through the Moon's actual apogee passages (since 1.1).
+        public static let intpLilith = Body(rawValue: 100)
 
         /// Body id of the first loaded minor planet.
         public static let minorBase: Int32 = 1000

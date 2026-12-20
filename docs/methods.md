@@ -69,6 +69,41 @@ date, from the RAMC, the latitude and the true obliquity:
 `tests/test_houses.cpp` checks each against its definition (to 0.00001″)
 over 1600–2600 at latitudes up to ±85°.
 
+## The interpolated lunar apogee
+
+`EPH_INTP_LILITH` (`src/apsides.cpp`) is a curve through the Moon's
+actual apogees.  Each apogee is found from the Moon's own theory: the
+instant, within eight days of the mean passage (the Moon's mean anomaly at
+180°, Meeus (47.4)), where the geocentric distance rate changes from
+positive to negative, bracketed in 2-day steps and refined by false
+position (Illinois) to 1e-8 day.  There the Moon's longitude and latitude,
+less the mean apogee's (Meeus ch. 47), are the curve's values.
+
+The passages alone are too sparse to interpolate: they come once an
+anomalistic month, and the apse line's largest perturbations have periods
+close to that.  So the longitude is
+
+    mean apogee(t) + S(t) + R(t)
+
+* S is a fixed series in three slowly varying arguments — φ, the mean
+  Sun's longitude (Meeus 25.2) less the mean apogee; M, the Sun's mean
+  anomaly (Meeus 25.3); and ω, the mean node less the mean apogee — with
+  the terms 1, sin/cos kφ and sin/cos(kφ ± M) for k = 1…8, sin/cos M and
+  sin/cos(2ω + jφ) for j = −2, 0, 2 (57 coefficients).
+  `tools/fit_apsides.cpp` fits it by least squares to the deviation at all
+  14,583 apogees of 1550–2650 (rms 1.75′); `make apsides` regenerates
+  `src/apsides_fit.h` from the library's own Moon, so the fit depends on
+  nothing outside it.
+* R is the deviation the series leaves at the six apogees nearest t,
+  interpolated by a Lagrange polynomial (Meeus ch. 3), so the curve passes
+  exactly through every apogee whatever the series.
+
+The latitude is the mean apogee's plus the Moon's deviation from it at the
+same six apogees, interpolated the same way.  The speeds are the central
+difference of the same polynomial over ±0.01 day; the apparent position
+adds nutation.  The perigee is not offered: its perturbations are several
+times larger and this series does not carry them between perigees.
+
 ## References
 
 * P. Bretagnon, G. Francou, *Astron. Astrophys.* **202**, 309 (1988).
