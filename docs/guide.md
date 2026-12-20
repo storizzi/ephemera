@@ -466,6 +466,18 @@ search, phenomena (H, G and diameter from the JPL Small-Body Database)
 and orbit functions. In JS, `eph.minorBody("Eros")` returns that id;
 `minorList()` lists what is loaded.
 
+An application that needs only a few of these bodies can ship a smaller
+file: `tools/subset_minor.py` (Python standard library only) copies the
+chosen bodies out of a minor-planet file byte for byte, so their positions
+are identical to the source's:
+
+```sh
+python3 tools/subset_minor.py data/eph-minor.bin my-minor.bin --numbers 10,16,433,1221
+python3 tools/subset_minor.py data/eph-minor.bin --list     # what a file holds
+```
+
+The four bodies above take 146 kB instead of 5.7 MB.
+
 How the files are made (`tools/make_minor_planets.py`):
 
 1. Each body starts from its osculating elements in the JPL Small-Body

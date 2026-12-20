@@ -142,6 +142,17 @@ if(EPHEMERIS_BUILD_TESTS)
     add_executable(test_minor tests/test_minor.cpp)
     target_link_libraries(test_minor PRIVATE ephemeris)
     add_test(NAME minor COMMAND test_minor ${DATA}/eph-full.bin ${DATA}/eph-minor.bin)
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_FOUND)
+        add_executable(test_minor_subset tests/test_minor_subset.cpp)
+        target_link_libraries(test_minor_subset PRIVATE ephemeris)
+        add_test(NAME minor_subset_make COMMAND ${Python3_EXECUTABLE}
+                 ${CMAKE_CURRENT_SOURCE_DIR}/tools/subset_minor.py ${DATA}/eph-minor.bin
+                 ${CMAKE_CURRENT_BINARY_DIR}/eph-minor-subset.bin --numbers 433,10,1221)
+        add_test(NAME minor_subset COMMAND test_minor_subset ${DATA}/eph-full.bin
+                 ${DATA}/eph-minor.bin ${CMAKE_CURRENT_BINARY_DIR}/eph-minor-subset.bin)
+        set_tests_properties(minor_subset PROPERTIES DEPENDS minor_subset_make)
+    endif()
 
     add_executable(test_uranian tests/test_uranian.cpp)
     target_link_libraries(test_uranian PRIVATE ephemeris)
