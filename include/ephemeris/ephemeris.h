@@ -112,6 +112,27 @@ double eph_julian_date(int year, int month, double day);
  * Any output pointer may be NULL. */
 void eph_calendar_date(double jd, int* year, int* month, double* day);
 
+/* Calendars for eph_julian_date_calendar and eph_calendar_date_calendar
+ * (since 1.1). */
+typedef enum {
+    EPH_CALENDAR_STANDARD = 0,  /* Julian before 1582-10-15, Gregorian from
+                                   then: what eph_julian_date uses       */
+    EPH_CALENDAR_GREGORIAN = 1, /* proleptic Gregorian, at every date     */
+    EPH_CALENDAR_JULIAN = 2     /* proleptic Julian, at every date        */
+} eph_calendar;
+
+/* eph_julian_date and eph_calendar_date in a chosen calendar: a date
+ * recorded in the Julian calendar after 1582 (Britain and its colonies to
+ * 1752, Russia to 1918, Greece to 1923) or in the Gregorian before it.
+ * Years are astronomical (1 BC = 0).  Months outside 1..12 carry into the
+ * year, and `day` carries the fraction of the day as in eph_julian_date.
+ * eph_julian_date_calendar returns NaN for an unknown calendar or a
+ * non-finite day; eph_calendar_date_calendar gives year 0, month 0 and day
+ * NaN for an unknown calendar or a NaN, infinite or out-of-range jd.  Any
+ * output pointer may be NULL.  Since 1.1. */
+double eph_julian_date_calendar(int year, int month, double day, int calendar);
+void eph_calendar_date_calendar(double jd, int calendar, int* year, int* month, double* day);
+
 /* Delta-T = TT - UT in seconds: a yearly table for 1620-2150 (IERS
  * observations, Stephenson, Morrison & Hohenkerk 2016 and their forecast),
  * Espenak & Meeus polynomials outside it. */

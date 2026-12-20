@@ -67,6 +67,10 @@ export const Ayanamsa = Object.freeze({
   GalacticCenter: 39, GalacticCenterBrand: 40, GalacticCenterCochrane: 41,
 });
 
+// Calendars for julianDate() and calendarDate() (since 1.1): Standard is
+// Julian before 1582-10-15 and Gregorian after; the others are proleptic.
+export const Calendar = Object.freeze({ Standard: 0, Gregorian: 1, Julian: 2 });
+
 export const HouseSystem = Object.freeze({
   WholeSign: 0, Equal: 1, Porphyry: 2, Placidus: 3, Koch: 4, Regiomontanus: 5,
   Campanus: 6, Alcabitius: 7, Topocentric: 8, Vehlow: 9, EqualMC: 10,
@@ -204,14 +208,17 @@ function wrapInstance(instance) {
     unloadData: () => e.eph_unload_data(),
     loadEmbedded: () => e.eph_load_embedded() === 0,
 
-    julianDate: (year, month, day) => e.eph_julian_date(year, month, day),
+    julianDate: (year, month, day, calendar) => calendar === undefined
+      ? e.eph_julian_date(year, month, day)
+      : e.eph_julian_date_calendar(year, month, day, calendar),
     deltaT: (year) => e.eph_delta_t(year),
     // UT <-> TT, Delta-T taken at the date.
     utToTt: (jdUt) => e.eph_ut_to_tt(jdUt),
     ttToUt: (jdTt) => e.eph_tt_to_ut(jdTt),
     // { year, month, day } with the fraction of the day in day.
-    calendarDate(jd) {
-      e.eph_calendar_date(jd, scratch, scratch + 4, scratch + 8);
+    calendarDate(jd, calendar) {
+      if (calendar === undefined) e.eph_calendar_date(jd, scratch, scratch + 4, scratch + 8);
+      else e.eph_calendar_date_calendar(jd, calendar, scratch, scratch + 4, scratch + 8);
       const [year, month] = i32(scratch, 2);
       return { year, month, day: f64(scratch + 8, 1)[0] };
     },

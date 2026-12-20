@@ -40,6 +40,19 @@ All notable changes to Ephemera are documented here.
   its series.  The Kotlin binding does not have the constant yet.  No change
   to any existing result.
 
+- **Julian and Gregorian calendars at any date.**
+  `eph_julian_date_calendar` and `eph_calendar_date_calendar` take an
+  `eph_calendar`: `EPH_CALENDAR_STANDARD` (what `eph_julian_date` does:
+  Julian before 1582-10-15), `EPH_CALENDAR_GREGORIAN` or
+  `EPH_CALENDAR_JULIAN` (proleptic), for dates recorded in the Julian
+  calendar after 1582 (Britain to 1752, Russia to 1918) or in the
+  Gregorian before it.  Bindings: an optional `calendar` argument to
+  `julianDate`/`calendarDate` (JavaScript, `Calendar`),
+  `julian_date`/`calendar_date` (Python, `Calendar`) and
+  `Ephemera.julianDate(_:_:_:calendar:)`/`calendarDate(_:calendar:)`
+  (Swift, `CalendarSystem`).  The Kotlin binding does not have them yet.
+  No change to any existing result.
+
 ## 1.0.2
 
 ### Documentation

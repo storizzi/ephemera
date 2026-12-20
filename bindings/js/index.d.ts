@@ -85,6 +85,17 @@ export declare const Ayanamsa: {
 };
 export type Ayanamsa = (typeof Ayanamsa)[keyof typeof Ayanamsa];
 
+/** Calendars for julianDate() and calendarDate() (since 1.1). */
+export declare const Calendar: {
+  /** Julian before 1582-10-15, Gregorian from then (the default). */
+  readonly Standard: 0;
+  /** Proleptic Gregorian at every date. */
+  readonly Gregorian: 1;
+  /** Proleptic Julian at every date (e.g. Britain to 1752, Russia to 1918). */
+  readonly Julian: 2;
+};
+export type Calendar = (typeof Calendar)[keyof typeof Calendar];
+
 export declare const HouseSystem: {
   readonly WholeSign: 0;
   readonly Equal: 1;
@@ -298,13 +309,14 @@ export interface Ephemeris {
   /** Reload the built-in data (false for modules without any). */
   loadEmbedded(): boolean;
 
-  julianDate(year: number, month: number, day: number): number;
+  /** `calendar` (since 1.1): Calendar.Standard when omitted; NaN for an unknown calendar. */
+  julianDate(year: number, month: number, day: number, calendar?: Calendar): number;
   deltaT(year: number): number;
   /** UT to TT and back, Delta-T taken at the date. */
   utToTt(jdUt: number): number;
   ttToUt(jdTt: number): number;
   /** Inverse of julianDate; `day` carries the fraction of the day. */
-  calendarDate(jd: number): { year: number; month: number; day: number };
+  calendarDate(jd: number, calendar?: Calendar): { year: number; month: number; day: number };
   /** Civil UTC (leap seconds from 1972) to TT and UT; null for an invalid date. */
   utcToJd(year: number, month: number, day: number, hour?: number, minute?: number,
           second?: number): { jdTt: number; jdUt: number } | null;

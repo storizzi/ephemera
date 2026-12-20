@@ -77,6 +77,16 @@ extension Ephemera {
              galacticCenterCochrane
     }
 
+    /// Calendars for `julianDate` and `calendarDate` (since 1.1).
+    public enum CalendarSystem: Int32, CaseIterable, Sendable {
+        /// Julian before 1582-10-15, Gregorian from then.
+        case standard = 0
+        /// Proleptic Gregorian at every date.
+        case gregorian = 1
+        /// Proleptic Julian at every date (e.g. Britain to 1752, Russia to 1918).
+        case julian = 2
+    }
+
     public enum HouseSystem: Int32, CaseIterable, Sendable {
         case wholeSign = 0, equal, porphyry, placidus, koch, regiomontanus, campanus, alcabitius,
              topocentric, vehlow, equalMC, equalAries, meridian, morinus,
@@ -327,6 +337,19 @@ extension Ephemera {
     /// `day` carries the fraction of the day (1.5 = noon).
     public static func julianDate(_ year: Int, _ month: Int, _ day: Double) -> Double {
         eph_julian_date(Int32(year), Int32(month), day)
+    }
+
+    /// Julian day of a date in the given calendar (since 1.1).
+    public static func julianDate(_ year: Int, _ month: Int, _ day: Double,
+                                  calendar: CalendarSystem) -> Double {
+        eph_julian_date_calendar(Int32(year), Int32(month), day, calendar.rawValue)
+    }
+
+    /// Calendar date of a Julian day in the given calendar (since 1.1).
+    public static func calendarDate(_ jd: Double, calendar: CalendarSystem) -> CalendarDate {
+        var y: Int32 = 0, m: Int32 = 0, d = 0.0
+        eph_calendar_date_calendar(jd, calendar.rawValue, &y, &m, &d)
+        return CalendarDate(year: Int(y), month: Int(m), day: d)
     }
 
     public static func calendarDate(_ jd: Double) -> CalendarDate {

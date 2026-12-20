@@ -1,6 +1,7 @@
 /* Time helpers and utilities.  Usage: test_time <series data file> */
 #include <cmath>
 #include <cstdio>
+#include <initializer_list>
 #include <string>
 
 #include "ephemeris/ephemeris.h"
@@ -129,6 +130,63 @@ int main(int argc, char** argv) {
     check(std::string(eph_version()) == EPH_VERSION_STRING &&
               eph_version_number() == EPH_VERSION_NUMBER && EPH_VERSION_NUMBER >= 10000,
           "version");
+
+    /* Calendars: the proleptic Gregorian and Julian calendars at every
+     * date, and the standard one (eph_julian_date) they meet. */
+    {
+        const int G = EPH_CALENDAR_GREGORIAN, J = EPH_CALENDAR_JULIAN, S = EPH_CALENDAR_STANDARD;
+        check(eph_julian_date_calendar(-4712, 1, 1.5, J) == 0.0, "JD 0 is Julian -4712-01-01.5");
+        check(eph_julian_date_calendar(333, 1, 27.5, J) == 1842713.0, "Meeus 7.b (Julian 333)");
+        check(eph_julian_date_calendar(2000, 1, 1.5, G) == 2451545.0, "J2000 Gregorian");
+        check(eph_julian_date_calendar(1582, 10, 4, J) + 1 == eph_julian_date_calendar(1582, 10, 15, G),
+              "the Gregorian reform");
+        /* Britain 1752, Russia 1918: the same day in both calendars. */
+        check(eph_julian_date_calendar(1752, 9, 2, J) + 1 == eph_julian_date_calendar(1752, 9, 14, G),
+              "Britain 1752");
+        check(eph_julian_date_calendar(1917, 10, 25, J) == eph_julian_date_calendar(1917, 11, 7, G),
+              "October Revolution");
+        check(eph_julian_date_calendar(2026, 13, 1, G) == eph_julian_date_calendar(2027, 1, 1, G) &&
+              eph_julian_date_calendar(2026, 0, 1, J) == eph_julian_date_calendar(2025, 12, 1, J) &&
+              eph_julian_date_calendar(2026, -23, 1, G) == eph_julian_date_calendar(2024, 1, 1, G),
+              "months carry into the year");
+        check(std::isnan(eph_julian_date_calendar(2026, 1, 1, 3)) &&
+              std::isnan(eph_julian_date_calendar(2026, 1, std::nan(""), G)), "bad calendar or day");
+        int y, m;
+        double d;
+        eph_calendar_date_calendar(2451545.0, 7, &y, &m, &d);
+        check(y == 0 && m == 0 && std::isnan(d), "unknown calendar date");
+        eph_calendar_date_calendar(1e12, G, &y, &m, &d);
+        check(y == 0 && m == 0 && std::isnan(d), "out-of-range calendar date");
+        eph_calendar_date_calendar(2451545.0, G, nullptr, nullptr, nullptr);
+        /* Leap days: 1900 is leap only in the Julian calendar, 2000 in both. */
+        eph_calendar_date_calendar(eph_julian_date_calendar(1900, 2, 29, J), J, &y, &m, &d);
+        check(y == 1900 && m == 2 && d == 29.0, "Julian 1900-02-29");
+        eph_calendar_date_calendar(eph_julian_date_calendar(1900, 2, 29, G), G, &y, &m, &d);
+        check(y == 1900 && m == 3 && d == 1.0, "no Gregorian 1900-02-29");
+        /* Round trips, and agreement with the standard calendar on its own
+         * side of the reform, over JD -10,000,000 .. 20,000,000. */
+        int bad = 0, agree_bad = 0;
+        for (double jd = -1e7 + 0.25; jd < 2e7; jd += 997.13) {
+            for (int c : {G, J}) {
+                eph_calendar_date_calendar(jd, c, &y, &m, &d);
+                if (std::fabs(eph_julian_date_calendar(y, m, d, c) - jd) > 1e-6 || m < 1 || m > 12 ||
+                    d < 1.0 || d >= 32.0)
+                    ++bad;
+            }
+            if (jd > 0.0) {
+                const int c = jd >= 2299160.5 ? G : J;
+                int y2, m2;
+                double d2;
+                eph_calendar_date_calendar(jd, c, &y, &m, &d);
+                eph_calendar_date_calendar(jd, S, &y2, &m2, &d2);
+                if (y != y2 || m != m2 || std::fabs(d - d2) > 1e-6 ||
+                    std::fabs(eph_julian_date_calendar(y, m, d, S) - jd) > 1e-6)
+                    ++agree_bad;
+            }
+        }
+        check(bad == 0, "calendar round trips");
+        check(agree_bad == 0, "the standard calendar on either side of the reform");
+    }
 
     if (g_fails == 0) std::printf("All time checks passed.\n");
     return g_fails == 0 ? 0 : 1;

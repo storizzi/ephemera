@@ -20,6 +20,14 @@ def built_in_data():
     yield
 
 
+def test_calendars():
+    jul = eph.julian_date(1917, 10, 25, eph.Calendar.JULIAN)
+    assert jul == eph.julian_date(1917, 11, 7) == eph.julian_date(1917, 11, 7, eph.Calendar.GREGORIAN)
+    assert tuple(eph.calendar_date(jul, eph.Calendar.JULIAN)) == (1917, 10, 25.0)
+    assert eph.calendar_date(eph.julian_date(1500, 3, 1, eph.Calendar.GREGORIAN)).day == 20.0
+    assert math.isnan(eph.julian_date(2000, 1, 1, 9))
+
+
 def test_time():
     assert JD == 2461042.0
     assert eph.calendar_date(JD) == (2026, 1, 1.5)

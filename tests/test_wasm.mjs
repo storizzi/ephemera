@@ -2,7 +2,7 @@
 // Usage: node tests/test_wasm.mjs <build dir> <data dir>
 import { readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
-import { fromWasm, Body, EclipseType, HouseSystem, OrbitMethod } from '../bindings/js/ephemeris.mjs';
+import { fromWasm, Body, Calendar, EclipseType, HouseSystem, OrbitMethod } from '../bindings/js/ephemeris.mjs';
 
 const [build, data] = process.argv.slice(2);
 let fails = 0;
@@ -144,6 +144,12 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
       .map((s) => core.houses(2460000.5, 25, 50, s));
     check(more.every((c) => c && c.length === 12 && c.every(Number.isFinite)) &&
           [1, 2, 3, 4, 5].every((i) => near(more[i][0], asc, 1e-9)), 'house systems of 1.1');
+    const jul = core.julianDate(1917, 10, 25, Calendar.Julian);
+    const back = core.calendarDate(jul, Calendar.Julian);
+    check(jul === core.julianDate(1917, 11, 7) && jul === core.julianDate(1917, 11, 7, Calendar.Gregorian) &&
+          back.year === 1917 && back.month === 10 && back.day === 25 &&
+          core.calendarDate(core.julianDate(1500, 3, 1, Calendar.Gregorian)).day === 20 &&
+          Number.isNaN(core.julianDate(2000, 1, 1, 9)), 'calendars');
   }
   check(core.heliocentricCrossing(Body.Mars, 0, 2451545.0) > 2451545.0, 'heliocentricCrossing');
   // Sidereal solar return (Lahiri), UT in and out.
