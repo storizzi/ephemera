@@ -327,6 +327,9 @@ bool lunar_point(int body, double jd, bool apparent, bool need_speeds,
 
 bool compute(int body, double jd_tt, Kind kind, bool need_speeds,
              eph_position* out) {
+    if (is_interpolated_apsis(body))
+        return interpolated_apsis(body, jd_tt, kind == Kind::Apparent,
+                                  need_speeds, out);
     if (body < 0 || (body >= EPH_BODY_COUNT && !is_minor(body)) ||
         body == EPH_EARTH)
         return false;
@@ -544,7 +547,8 @@ bool topocentric_equatorial_nospeed(int body, double jd_tt, double jd_ut,
     if (!position_apparent_nospeed_tt(body, jd_tt, lon, lat, dist))
         return false;
     ecliptic_to_equatorial(lon, lat, jd_tt, &ra, &dec);
-    if (body >= EPH_MEAN_NODE && body <= EPH_OSCU_LILITH) {
+    if ((body >= EPH_MEAN_NODE && body <= EPH_OSCU_LILITH) ||
+        is_interpolated_apsis(body)) {
         dist_au = 0.0;
         return true;
     }
@@ -609,7 +613,8 @@ int eph_position_topocentric_tt(int body, double jd_tt, double jd_ut,
     if (!observer || !out) return -1;
     eph_position g;
     if (eph_position_apparent_tt(body, jd_tt, &g) != 0) return -1;
-    if (body >= EPH_MEAN_NODE && body <= EPH_OSCU_LILITH) {
+    if ((body >= EPH_MEAN_NODE && body <= EPH_OSCU_LILITH) ||
+        is_interpolated_apsis(body)) {
         *out = g;
         return 0;
     }

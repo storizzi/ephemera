@@ -76,6 +76,12 @@ typedef enum {
     EPH_VULKANUS,
     EPH_POSEIDON,
     EPH_BODY_COUNT,
+    /* The interpolated ("natural") lunar apogee: a smooth curve through
+     * the Moon's position at its actual apogee passages, which the
+     * osculating apogee swings up to ~30 degrees around (see
+     * docs/methods.md).  A direction (distance 0); needs the Moon's data.
+     * Since 1.1. */
+    EPH_INTP_LILITH = 100,
     /* Minor planets from a loaded minor-planet file: EPH_MINOR_BASE + the
      * index from eph_minor_find (see "minor planets" below). */
     EPH_MINOR_BASE = 1000

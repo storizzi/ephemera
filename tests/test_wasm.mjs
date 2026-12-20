@@ -111,6 +111,12 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
         `heliocentric ${JSON.stringify(h)}`);
   check(core.bodyName(Body.Moon) === 'Moon' && core.ayanamsaName(0) === 'Lahiri' &&
         core.bodyName(Body.Poseidon) === 'Poseidon', 'names');
+  {
+    const intp = core.positionTT(Body.IntpLilith, 2461323.5);
+    const mean = core.positionTT(Body.MeanLilith, 2461323.5);
+    check(intp && Math.abs(((intp.longitude - mean.longitude + 540) % 360) - 180) < 6 &&
+          core.bodyName(Body.IntpLilith) === 'Intp. Lilith', `IntpLilith ${JSON.stringify(intp)}`);
+  }
   const cup = core.positionTT(Body.Cupido, 2461323.5);
   check(cup && near(cup.longitude, 279.09, 0.01), `Cupido ${JSON.stringify(cup)}`);
   check(near(core.midpoint(350, 10), 0, 1e-9) || near(core.midpoint(350, 10), 360, 1e-9), 'midpoint');

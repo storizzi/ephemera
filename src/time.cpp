@@ -223,6 +223,7 @@ const char* eph_body_name(int body) {
         case EPH_TRUE_NODE:   return "True Node";
         case EPH_MEAN_LILITH: return "Mean Lilith";
         case EPH_OSCU_LILITH: return "Osc. Lilith";
+        case EPH_INTP_LILITH: return "Intp. Lilith";
         case EPH_CUPIDO:      return "Cupido";
         case EPH_HADES:       return "Hades";
         case EPH_ZEUS:        return "Zeus";

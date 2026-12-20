@@ -17,6 +17,7 @@ static void work(int k, double jd, Out& o) {
     for (int b = 0; b < EPH_BODY_COUNT; b += 3) { put(eph_position_apparent_tt(b, jd, &p)); put(p.longitude); put(p.longitude_speed); }
     int ns = eph_star_count(); if (ns) { put(eph_star_position_apparent_tt(k % ns, jd, &p)); put(p.longitude); }
     if (eph_minor_count()) { put(eph_position_apparent_tt((EPH_MINOR_BASE + k % eph_minor_count()), jd, &p)); put(p.latitude); }
+    put(eph_position_apparent_tt(EPH_INTP_LILITH, jd + k, &p)); put(p.longitude);
     put(eph_position_topocentric_tt(EPH_MOON, jd, jd, &ob, &p)); put(p.longitude);
     double c[12]; put(eph_houses(jd, &ob, (k % 14), c)); put(c[3]);
     double r; put(eph_rise_set_ut(k % 2 ? EPH_SUN : EPH_MOON, (k % 4), jd, &ob, 0, 0, 0, 10, &r)); put(r);

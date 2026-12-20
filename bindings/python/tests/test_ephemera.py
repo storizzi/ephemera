@@ -38,6 +38,10 @@ def test_built_in_positions():
                  eph.Body.TRUE_NODE, eph.Body.MEAN_LILITH, eph.Body.CUPIDO):
         assert eph.position(body, JD) is not None, body
     assert eph.position(eph.Body.CERES, JD) is None  # needs eph-asteroids.bin
+    intp = eph.position(eph.Body.INTP_LILITH, JD)
+    mean = eph.position(eph.Body.MEAN_LILITH, JD)
+    assert abs((intp.longitude - mean.longitude + 180) % 360 - 180) < 6
+    assert eph.body_name(eph.Body.INTP_LILITH) == "Intp. Lilith"
     assert eph.heliocentric(eph.Body.EARTH, eph.ut_to_tt(JD)).distance == pytest.approx(0.983, abs=0.001)
     assert eph.body_name(eph.Body.MOON) == "Moon"
 

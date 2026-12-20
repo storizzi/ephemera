@@ -11,7 +11,7 @@ CORE_SRC = src/time.cpp src/frames.cpp src/vsop87.cpp src/moon.cpp \
            src/compressed.cpp src/houses.cpp src/asteroids.cpp src/data.cpp \
            src/util.cpp src/ayanamsa.cpp src/search.cpp src/phenomena.cpp \
            src/stars.cpp src/eclipses.cpp src/orbits.cpp src/uranian.cpp src/minor.cpp \
-           src/horizon.cpp data/delta_t_data.cpp
+           src/horizon.cpp src/apsides.cpp data/delta_t_data.cpp
 LIB_SRC = $(CORE_SRC)
 
 # make NO_ECLIPSES=1 and/or NO_STARS=1 leave those features out (their
@@ -30,7 +30,7 @@ endif
 LIB_OBJ = $(patsubst %.cpp,$(BUILD)/%.o,$(patsubst $(BUILD)/%,%,$(LIB_SRC)))
 LIB     = $(BUILD)/libephemeris.a
 
-.PHONY: all test tools data wasm wasm-test npm npm-test npm-de440 npm-de440-test python python-test kotlin-test swift-test sanitize tsan clean
+.PHONY: all test tools apsides data wasm wasm-test npm npm-test npm-de440 npm-de440-test python python-test kotlin-test swift-test sanitize tsan clean
 
 # The DE440 tables covering the test reference (1850-2140).
 DE440_1800_2200 = $(foreach y,1800 1900 2000 2100,data/de440/de440-$(y).bin)
@@ -164,7 +164,16 @@ tsan:
 SERIES_SRC = data/vsop87d_data.cpp data/elp_data.cpp data/pluto_data.cpp \
              data/corr_data.cpp data/asteroid_data.cpp data/stars_data.cpp
 
-tools: $(BUILD)/pack_series
+tools: $(BUILD)/pack_series $(BUILD)/fit_apsides
+
+# Refits the interpolated lunar apsides' series (src/apsides_fit.h) to the
+# Moon of data/eph-full.bin: make apsides.
+$(BUILD)/fit_apsides: tools/fit_apsides.cpp $(LIB)
+	$(CXX) $(CXXFLAGS) $(INCLUDES) $< $(LIB) -lm -o $@
+
+apsides: $(BUILD)/fit_apsides
+	$(BUILD)/fit_apsides data/eph-full.bin > src/apsides_fit.h.new
+	mv src/apsides_fit.h.new src/apsides_fit.h
 
 $(BUILD)/pack_series: tools/pack_series.cpp $(SERIES_SRC)
 	@mkdir -p $(BUILD)

@@ -2,6 +2,22 @@
 
 All notable changes to Ephemera are documented here.
 
+## Unreleased
+
+### Added
+
+- **Interpolated ("natural") Lilith**, `EPH_INTP_LILITH` (body 100;
+  `Body.IntpLilith` in JavaScript, `Body.INTP_LILITH` in Python,
+  `Body.intpLilith` in Swift): a smooth curve through the Moon's position at
+  each of its actual apogees, as astrologers use it alongside the mean and
+  osculating apogees.  It works with every position function and the
+  event searches.  Method in docs/methods.md; it passes through the Moon at
+  independently found apogees to 0.0002″ (`tests/test_lunar_points.cpp`),
+  and keeps within 5.7° of the mean apogee over 1550–2650.  A new
+  development tool, `tools/fit_apsides.cpp` (`make apsides`), regenerates
+  its series.  The Kotlin binding does not have the constant yet.  No change
+  to any existing result.
+
 ## 1.0.2
 
 ### Documentation

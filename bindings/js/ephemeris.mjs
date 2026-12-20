@@ -23,6 +23,8 @@ export const Body = Object.freeze({
   // The Hamburg school's Uranian points (Witte, Sieggrün).
   Cupido: 20, Hades: 21, Zeus: 22, Kronos: 23, Apollon: 24, Admetos: 25,
   Vulkanus: 26, Poseidon: 27,
+  // The interpolated ("natural") lunar apogee (since 1.1).
+  IntpLilith: 100,
 });
 
 export const Ayanamsa = Object.freeze({

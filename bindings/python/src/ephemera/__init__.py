@@ -67,6 +67,8 @@ class Body(IntEnum):
     ADMETOS = 25
     VULKANUS = 26
     POSEIDON = 27
+    # The interpolated ("natural") lunar apogee (since 1.1).
+    INTP_LILITH = 100
 
 
 class Ayanamsa(IntEnum):

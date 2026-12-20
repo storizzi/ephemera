@@ -12,6 +12,7 @@ Every figure here comes from a test or tool in this repository; see also the per
 | Houses (14 systems) and angles | independent geometric implementation with ERFA | 0.011″ |
 | Ayanamsas | IAU 2006 precession (ERFA); *Indian Astronomical Ephemeris* (Lahiri) | exact; 0.05″ |
 | Lunar nodes, Lilith | ELP2000-82B mean elements; DE440 osculating orbit | 0.12″ / 0.54″ (mean); 0.15″ / 1.9″ (true, DE440 tables) |
+| Interpolated Lilith | the Moon's actual apogees, a fitted series between them | 0.0002″ at each apogee; between apogees a definition, not a measurement (other implementations differ by arcminutes) |
 | Fixed stars (411) | ERFA + DE440 | 0.015″ |
 | Eclipses (909, 1901–2100) | NASA *Five Millennium Canon* | types and saros exact; gamma, magnitude 0.0002; maximum 0.6 s |
 | Eclipse contacts | brute-force DE440 reference | 0.3 s (2 s for grazing eclipses) |

@@ -342,6 +342,18 @@ date, distance 0, no parallax; the apparent functions add nutation):
 
   The node magnifies the Moon's latitude error ~11x and the apogee its
   velocity error ~20x.  (Swiss Ephemeris' Moshier mode is 37" / 233" off.)
+* **Interpolated ("natural") Lilith**, `EPH_INTP_LILITH` (since 1.1): a
+  smooth curve through the Moon's position at each of its actual apogees
+  (the instants of greatest distance).  The osculating apogee swings up to
+  ~30° around the mean within days; the actual apogees keep within 5.7° of
+  it (1550–2650).  At every apogee the curve passes through the Moon to
+  0.0002″ (latitude too); between apogees it follows a fitted series of the
+  apse line's slow perturbations plus the interpolated remainder (see
+  [Methods](methods.md#the-interpolated-lunar-apogee)).  Other
+  implementations agree at the apogees but draw the curve between them
+  differently, so they can differ by a few arcminutes there.  It needs the
+  Moon's data; a call costs about 1 ms cold, much less for nearby dates (the
+  passages are cached per thread).
 
 ## Event searches and time
 

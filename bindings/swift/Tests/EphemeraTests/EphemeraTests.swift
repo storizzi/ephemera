@@ -30,6 +30,10 @@ final class EphemeraTests: XCTestCase {
             XCTAssertNotNil(Ephemera.position(b, jdUT: jd), "\(b)")
         }
         XCTAssertNil(Ephemera.position(.ceres, jdUT: jd))
+        let intp = try XCTUnwrap(Ephemera.position(.intpLilith, jdUT: jd))
+        let mean = try XCTUnwrap(Ephemera.position(.meanLilith, jdUT: jd))
+        XCTAssertLessThan(abs((intp.longitude - mean.longitude + 540).truncatingRemainder(dividingBy: 360) - 180), 6)
+        XCTAssertEqual(Ephemera.name(of: .intpLilith), "Intp. Lilith")
         XCTAssertEqual(Ephemera.heliocentric(.earth, jdTT: Ephemera.utToTT(jd))!.distance, 0.983, accuracy: 0.001)
         XCTAssertEqual(Ephemera.name(of: .moon), "Moon")
     }

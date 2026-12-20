@@ -15,6 +15,7 @@ double search_step(int body) {
         case EPH_MOON: return 0.5;
         case EPH_TRUE_NODE: return 0.25;
         case EPH_OSCU_LILITH: return 0.1;
+        case EPH_INTP_LILITH: return 1.0;
         case EPH_MEAN_NODE:
         case EPH_MEAN_LILITH: return 5.0;
         default: return 1.0;
@@ -48,6 +49,7 @@ double max_longitude_rate(int body) {
         case EPH_TRUE_NODE: return 0.6;
         case EPH_MEAN_LILITH: return 0.15;
         case EPH_OSCU_LILITH: return 20.0;
+        case EPH_INTP_LILITH: return 1.0;
         case EPH_CUPIDO: case EPH_HADES: case EPH_ZEUS: case EPH_KRONOS:
         case EPH_APOLLON: case EPH_ADMETOS: case EPH_VULKANUS: case EPH_POSEIDON:
             return 0.03; /* the Earth's parallax dominates */
