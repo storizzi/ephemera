@@ -362,6 +362,16 @@ date, distance 0, no parallax; the apparent functions add nutation):
   planets, Allen for the Moon to phase angle ~150°, the H-G system for the
   minor bodies); against DE440 with Skyfield's Mallama & Hilton
   magnitudes: within 0.05" in angle and 0.002 mag for the planets.
+* Calendars: `eph_julian_date` and `eph_calendar_date` use the Julian
+  calendar before 1582-10-15 and the Gregorian from then.  For a date
+  recorded in the other calendar (Britain and its colonies kept the Julian
+  to 1752, Russia to 1918, Greece to 1923) use
+  `eph_julian_date_calendar(year, month, day, calendar)` and
+  `eph_calendar_date_calendar(jd, calendar, ...)` with
+  `EPH_CALENDAR_GREGORIAN` or `EPH_CALENDAR_JULIAN` (both proleptic, at
+  every date; `EPH_CALENDAR_STANDARD` is the switching one).  The bindings
+  take an optional `calendar` argument (`Calendar` in JavaScript and
+  Python, `CalendarSystem` in Swift).  Since 1.1.
 * `eph_utc_to_jd` (leap seconds; exact TT from 1972), `eph_sidereal_time`
   (IAU 2006), `eph_equation_of_time`, `eph_midpoint` and
   `eph_split_longitude`.

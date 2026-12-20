@@ -104,6 +104,8 @@ _SIGNATURES = {
     # time
     "eph_julian_date": (D, [I, I, D]),
     "eph_calendar_date": (None, [D, PI, PI, PD]),
+    "eph_julian_date_calendar": (D, [I, I, D, I]),
+    "eph_calendar_date_calendar": (None, [D, I, PI, PI, PD]),
     "eph_delta_t": (D, [D]),
     "eph_tdb_minus_tt": (D, [D]),
     "eph_ut_to_tt": (D, [D]),

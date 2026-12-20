@@ -115,6 +115,13 @@ class Ayanamsa(IntEnum):
     GALACTIC_CENTER_COCHRANE = 41
 
 
+class Calendar(IntEnum):
+    """Calendars for julian_date() and calendar_date() (since 1.1)."""
+    STANDARD = 0  # Julian before 1582-10-15, Gregorian from then
+    GREGORIAN = 1  # proleptic Gregorian
+    JULIAN = 2  # proleptic Julian
+
+
 class HouseSystem(IntEnum):
     WHOLE_SIGN = 0
     EQUAL = 1
@@ -436,15 +443,21 @@ def load_embedded() -> bool:
 # ---- time --------------------------------------------------------------------
 
 
-def julian_date(year: int, month: int, day: float) -> float:
-    """Julian day of a calendar date (Gregorian; Julian before 1582-10-15);
-    ``day`` carries the fraction of the day (1.5 = noon)."""
-    return _lib.eph_julian_date(year, month, day)
+def julian_date(year: int, month: int, day: float, calendar: Optional[int] = None) -> float:
+    """Julian day of a calendar date (Gregorian; Julian before 1582-10-15,
+    or the given ``Calendar``, since 1.1); ``day`` carries the fraction of
+    the day (1.5 = noon)."""
+    if calendar is None:
+        return _lib.eph_julian_date(year, month, day)
+    return _lib.eph_julian_date_calendar(year, month, day, calendar)
 
 
-def calendar_date(jd: float) -> CalendarDate:
+def calendar_date(jd: float, calendar: Optional[int] = None) -> CalendarDate:
     y, m, d = c_int(), c_int(), c_double()
-    _lib.eph_calendar_date(jd, byref(y), byref(m), byref(d))
+    if calendar is None:
+        _lib.eph_calendar_date(jd, byref(y), byref(m), byref(d))
+    else:
+        _lib.eph_calendar_date_calendar(jd, calendar, byref(y), byref(m), byref(d))
     return CalendarDate(y.value, m.value, d.value)
 
 

@@ -153,6 +153,105 @@ void eph_calendar_date(double jd, int* year, int* month, double* day) {
     if (year) *year = static_cast<int>(m > 2 ? C - 4716.0 : C - 4715.0);
 }
 
+/* Proleptic Gregorian and Julian dates by whole-cycle arithmetic, after
+ * H. Hinnant, "chrono-Compatible Low-Level Date Algorithms" (2013): years
+ * counted from March, so the leap day ends the year, in 400-year (146,097
+ * days) or 4-year (1,461 days) cycles, with floor division so negative
+ * years need no special case.  JD 2440587.5 is Gregorian 1970-01-01; JD
+ * 1721117.5 is the start of the Julian-calendar March year 0. */
+namespace {
+
+constexpr double kJdGregorian1970 = 2440587.5;
+constexpr double kJdJulianMarch0 = 1721117.5;
+
+long long floor_div(long long a, long long b) {
+    long long q = a / b;
+    if ((a % b != 0) && ((a < 0) != (b < 0))) --q;
+    return q;
+}
+
+/* Days from 1 March to the first of month m (3..14, March-based). */
+long long march_days(int m) { return (153LL * (m > 2 ? m - 3 : m + 9) + 2) / 5; }
+
+double civil_to_jd(long long y, int m, double day, bool gregorian) {
+    y -= (m <= 2);
+    const long long doy = march_days(m);
+    if (gregorian) {
+        const long long era = floor_div(y, 400);
+        const long long yoe = y - era * 400;
+        const long long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        return static_cast<double>(era * 146097 + doe - 719468) + kJdGregorian1970 +
+               (day - 1.0);
+    }
+    const long long era = floor_div(y, 4);
+    const long long yoe = y - era * 4;
+    return static_cast<double>(era * 1461 + yoe * 365 + doy) + kJdJulianMarch0 +
+           (day - 1.0);
+}
+
+void jd_to_civil(double jd, bool gregorian, int& year, int& month, double& day) {
+    const double z0 = jd + 0.5;
+    const double whole = std::floor(z0);
+    const double frac = z0 - whole;
+    long long y, doe, doy;
+    if (gregorian) {
+        const long long z = static_cast<long long>(whole) - 2440588LL + 719468LL;
+        const long long era = floor_div(z, 146097);
+        doe = z - era * 146097;
+        const long long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+        y = yoe + era * 400;
+        doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    } else {
+        const long long z = static_cast<long long>(whole) - 1721118LL;
+        const long long era = floor_div(z, 1461);
+        doe = z - era * 1461;
+        const long long yoe = (doe - doe / 1460) / 365;
+        y = yoe + era * 4;
+        doy = doe - 365 * yoe;
+    }
+    const long long mp = (5 * doy + 2) / 153;
+    const int m = static_cast<int>(mp < 10 ? mp + 3 : mp - 9);
+    year = static_cast<int>(y + (m <= 2));
+    month = m;
+    day = static_cast<double>(doy - (153 * mp + 2) / 5 + 1) + frac;
+}
+
+}  // namespace
+
+double eph_julian_date_calendar(int year, int month, double day, int calendar) {
+    if (!std::isfinite(day)) return std::nan("");
+    /* Carry months outside 1..12 into the year. */
+    const long long m0 = static_cast<long long>(month) - 1;
+    const long long y = static_cast<long long>(year) + floor_div(m0, 12);
+    const int m = static_cast<int>(m0 - floor_div(m0, 12) * 12) + 1;
+    switch (calendar) {
+        case EPH_CALENDAR_STANDARD:
+            if (y < -2000000000LL || y > 2000000000LL) return std::nan("");
+            return eph_julian_date(static_cast<int>(y), m, day);
+        case EPH_CALENDAR_GREGORIAN: return civil_to_jd(y, m, day, true);
+        case EPH_CALENDAR_JULIAN: return civil_to_jd(y, m, day, false);
+        default: return std::nan("");
+    }
+}
+
+void eph_calendar_date_calendar(double jd, int calendar, int* year, int* month,
+                                double* day) {
+    int y = 0, m = 0;
+    double d = std::nan("");
+    const bool known = calendar == EPH_CALENDAR_STANDARD ||
+                       calendar == EPH_CALENDAR_GREGORIAN ||
+                       calendar == EPH_CALENDAR_JULIAN;
+    if (known && std::fabs(jd) < 1e11) {
+        if (calendar == EPH_CALENDAR_STANDARD)
+            eph_calendar_date(jd, &y, &m, &d);
+        else
+            jd_to_civil(jd, calendar == EPH_CALENDAR_GREGORIAN, y, m, d);
+    }
+    if (year) *year = y;
+    if (month) *month = m;
+    if (day) *day = d;
+}
+
 double eph_delta_t(double year) { return delta_t_seconds(year); }
 
 double eph_tdb_minus_tt(double jd_tt) {

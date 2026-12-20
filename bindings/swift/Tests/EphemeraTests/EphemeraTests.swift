@@ -12,6 +12,15 @@ final class EphemeraTests: XCTestCase {
         XCTAssertTrue(Ephemera.loadEmbedded())
     }
 
+    func testCalendars() {
+        let jul = Ephemera.julianDate(1917, 10, 25, calendar: .julian)
+        XCTAssertEqual(jul, Ephemera.julianDate(1917, 11, 7))
+        XCTAssertEqual(jul, Ephemera.julianDate(1917, 11, 7, calendar: .gregorian))
+        let back = Ephemera.calendarDate(jul, calendar: .julian)
+        XCTAssertEqual([Double(back.year), Double(back.month), back.day], [1917, 10, 25])
+        XCTAssertEqual(Ephemera.calendarDate(Ephemera.julianDate(1500, 3, 1, calendar: .gregorian)).day, 20)
+    }
+
     func testTime() {
         XCTAssertEqual(jd, 2461042.0)
         let date = Ephemera.calendarDate(jd)

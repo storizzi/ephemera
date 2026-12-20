@@ -26,6 +26,20 @@ Internally it evaluates:
 
 Angles are radians, distances are AU, and time is Julian Date (TT or UT).
 
+## Calendars
+
+`eph_julian_date` and `eph_calendar_date` follow Meeus (*Astronomical
+Algorithms*, ch. 7), switching from the Julian to the Gregorian calendar
+at 1582-10-15.  The proleptic calendars of `eph_julian_date_calendar` and
+`eph_calendar_date_calendar` count whole cycles from a March-based year
+(the leap day ends it): 146,097 days per 400 Gregorian years, 1,461 days
+per 4 Julian years, with floor division so that negative (astronomical)
+years need no special case — the method of H. Hinnant,
+"chrono-Compatible Low-Level Date Algorithms" (2013).  The epochs are
+JD 2440587.5 (Gregorian 1970-01-01) and JD 1721117.5 (Julian March of
+year 0).  `tests/test_time.cpp` checks Meeus' examples, the reform and its
+later adoptions, leap days, and round trips over JD −10⁷ … 2·10⁷.
+
 ## References
 
 * P. Bretagnon, G. Francou, *Astron. Astrophys.* **202**, 309 (1988).
