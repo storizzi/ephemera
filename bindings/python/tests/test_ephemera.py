@@ -54,6 +54,18 @@ def test_houses_and_ayanamsa():
     assert eph.ayanamsa_name(eph.Ayanamsa.FAGAN_BRADLEY) == "Fagan/Bradley"
 
 
+def test_houses_from_armc():
+    armc = eph.sidereal_time(JD) + LONDON[0]
+    eps = eph.true_obliquity(JD)
+    cusps = eph.houses_armc(armc, LONDON[1], eps, eph.HouseSystem.PLACIDUS)
+    assert cusps == pytest.approx(eph.houses(JD, *LONDON, eph.HouseSystem.PLACIDUS), abs=1e-9)
+    assert eph.houses_info_armc(armc, 69.65, eps, eph.HouseSystem.PLACIDUS).fallback
+    assert eph.house_angles_armc(armc, LONDON[1], eps).mc == pytest.approx(
+        eph.house_angles(JD, *LONDON).mc, abs=1e-9)
+    assert eph.houses_armc(float("nan"), LONDON[1], eps) is None
+    assert eph.house_angles_armc(armc, 95.0, eps) is None
+
+
 def test_searches_and_eclipses():
     sun = eph.position(eph.Body.SUN, JD).longitude
     ret = eph.longitude_crossing(eph.Body.SUN, sun, JD + 10)

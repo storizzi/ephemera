@@ -297,6 +297,18 @@ Ephemeris does; for Topocentric, which has no accepted polar form, other
 software may differ).  `eph_house_position(cusps, longitude)` gives the
 house of a longitude as 1.0–12.999 (by longitude only).
 
+Charts cast from a frame rather than a time and place (composite charts,
+progressed or directed angles, a chart for a given sidereal time) use
+`eph_houses_armc(armc, latitude, obliquity, system, cusps)` and
+`eph_house_angles_armc(armc, latitude, obliquity, &angles)`: the RAMC
+(local apparent sidereal time), the latitude and the true obliquity, all
+radians.  For a time and place they give exactly what `eph_houses` and
+`eph_house_angles` give, with `armc = eph_sidereal_time(jd_ut) +
+longitude` and `obliquity = eph_true_obliquity(jd_ut)` (the bindings:
+`housesArmc` / `housesInfoArmc` / `houseAnglesArmc` in JavaScript,
+`houses_armc` / `houses_info_armc` / `house_angles_armc` in Python,
+`houses(armc:latitude:obliquity:)` in Swift, all in degrees).
+
 Ayanamsas: 35 systems (`eph_ayanamsa`, names from `eph_ayanamsa_name`) --
 Lahiri (and its 1940, VP285 and ICRC variants), Fagan/Bradley, Raman,
 Krishnamurti (and Senthilathiban), Sri Yukteshwar, De Luce, Usha/Shashi,

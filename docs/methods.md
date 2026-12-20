@@ -26,6 +26,11 @@ Internally it evaluates:
 
 Angles are radians, distances are AU, and time is Julian Date (TT or UT).
 
+The house cusps are computed from the local sidereal frame: the RAMC
+(Greenwich apparent sidereal time plus the east longitude), the latitude
+and the true obliquity.  `eph_houses` derives that frame from the time and
+place; `eph_houses_armc` takes it as given, through the same code.
+
 ## References
 
 * P. Bretagnon, G. Francou, *Astron. Astrophys.* **202**, 309 (1988).

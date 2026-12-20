@@ -34,6 +34,18 @@ final class EphemeraTests: XCTestCase {
         XCTAssertEqual(Ephemera.name(of: .moon), "Moon")
     }
 
+    func testHousesFromARMC() throws {
+        let armc = Ephemera.siderealTime(jd) - 0.1278
+        let eps = Ephemera.trueObliquity(jd)
+        let byTime = try XCTUnwrap(Ephemera.houses(jdUT: jd, longitude: -0.1278, latitude: 51.5074, system: .placidus))
+        let byArmc = try XCTUnwrap(Ephemera.houses(armc: armc, latitude: 51.5074, obliquity: eps, system: .placidus))
+        for i in 0..<12 { XCTAssertEqual(byArmc[i], byTime[i], accuracy: 1e-9) }
+        XCTAssertEqual(try XCTUnwrap(Ephemera.housesInfo(armc: armc, latitude: 69.65, obliquity: eps, system: .placidus)).fallback, true)
+        XCTAssertEqual(try XCTUnwrap(Ephemera.houseAngles(armc: armc, latitude: 51.5074, obliquity: eps)).mc,
+                       Ephemera.houseAngles(jdUT: jd, longitude: -0.1278, latitude: 51.5074).mc, accuracy: 1e-9)
+        XCTAssertNil(Ephemera.houses(armc: .nan, latitude: 51.5074, obliquity: eps))
+    }
+
     func testHousesAndAyanamsa() throws {
         let cusps = try XCTUnwrap(Ephemera.houses(jdUT: jd, longitude: -0.1278, latitude: 51.5074, system: .placidus))
         XCTAssertEqual(cusps.count, 12)

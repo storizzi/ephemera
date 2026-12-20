@@ -204,6 +204,63 @@ int main() {
         }
     }
 
+    /* From the frame: eph_houses_armc and eph_house_angles_armc give what
+     * eph_houses and eph_house_angles give for the same RAMC, latitude and
+     * obliquity, in every system, at every latitude (the polar fallback
+     * included), and refuse what no frame can be. */
+    {
+        int checked = 0;
+        for (double y = -2000.0; y <= 3000.0; y += 371.0) {
+            const double t = 2451545.0 + (y - 2000.0) * 365.25 + 0.37;
+            for (double lat = -89.0; lat <= 89.0; lat += 7.0) {
+                for (double lon = -170.0; lon < 180.0; lon += 53.0) {
+                    eph_observer ob = {lon * D2R, lat * D2R, 0.0};
+                    const double armc = eph_sidereal_time(t) + ob.longitude;
+                    const double eps = eph_true_obliquity(t);
+                    for (int s = EPH_HOUSES_WHOLE_SIGN; s <= EPH_HOUSES_MORINUS; ++s) {
+                        double a[12], b[12];
+                        const int ra = eph_houses(t, &ob, s, a);
+                        const int rb = eph_houses_armc(armc, ob.latitude, eps, s, b);
+                        bool same = (ra == rb);
+                        for (int i = 0; same && i < 12; ++i)
+                            same = std::fabs(wrap180((a[i] - b[i]) * R2D)) < 1e-9;
+                        if (!same) {
+                            std::printf("FAIL: houses_armc system %d at %.1f %.1f %.0f\n",
+                                        s, lat, lon, y);
+                            fails++;
+                        }
+                        ++checked;
+                    }
+                    eph_angles g, h;
+                    eph_house_angles(t, &ob, &g);
+                    eph_house_angles_armc(armc + 4 * PI, ob.latitude, eps, &h);
+                    const double* pg = &g.ascendant;
+                    const double* ph = &h.ascendant;
+                    for (int i = 0; i < 8; ++i)
+                        if (std::fabs(wrap180((pg[i] - ph[i]) * R2D)) > 1e-9) {
+                            std::printf("FAIL: house_angles_armc field %d\n", i);
+                            fails++;
+                            break;
+                        }
+                }
+            }
+        }
+        double c[12];
+        eph_angles g;
+        const double nan = std::nan("");
+        if (eph_houses_armc(nan, 0.5, 0.4, EPH_HOUSES_PLACIDUS, c) != -1 ||
+            eph_houses_armc(1.0, 2.0, 0.4, EPH_HOUSES_PLACIDUS, c) != -1 ||
+            eph_houses_armc(1.0, 0.5, PI / 2, EPH_HOUSES_PLACIDUS, c) != -1 ||
+            eph_houses_armc(1.0, 0.5, 0.4, 99, c) != -1 ||
+            eph_houses_armc(1.0, 0.5, 0.4, EPH_HOUSES_PLACIDUS, nullptr) != -1 ||
+            eph_house_angles_armc(1.0, nan, 0.4, &g) != -1 || g.ascendant != 0.0 ||
+            eph_house_angles_armc(1.0, 0.5, 0.4, nullptr) != -1) {
+            std::printf("FAIL: houses_armc accepted an impossible frame\n");
+            fails++;
+        }
+        std::printf("houses_armc: %d casts equal eph_houses\n", checked);
+    }
+
     if (fails == 0) std::printf("All house checks passed.\n");
     return fails == 0 ? 0 : 1;
 }

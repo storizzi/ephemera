@@ -355,6 +355,13 @@ export interface Ephemeris {
   housesInfo(jdUt: number, lon: number, lat: number, system?: HouseSystem):
     { cusps: number[]; fallback: boolean } | null;
   houseAngles(jdUt: number, lon: number, lat: number): HouseAngles;
+  /** houses() from the local sidereal frame: ARMC (local apparent sidereal
+   *  time), latitude and true obliquity, degrees.  null on error (also for a
+   *  non-finite angle, |lat| > 90 or |obliquity| >= 90).  Since 1.1. */
+  housesArmc(armc: number, lat: number, obliquity: number, system?: HouseSystem): number[] | null;
+  housesInfoArmc(armc: number, lat: number, obliquity: number, system?: HouseSystem):
+    { cusps: number[]; fallback: boolean } | null;
+  houseAnglesArmc(armc: number, lat: number, obliquity: number): HouseAngles | null;
   /** House 1.0 .. 12.999 of a longitude, given cusps from houses(). */
   housePosition(cusps: number[], lon: number): number;
 
