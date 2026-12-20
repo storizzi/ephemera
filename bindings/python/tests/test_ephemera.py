@@ -60,8 +60,9 @@ def test_houses_from_armc():
     cusps = eph.houses_armc(armc, LONDON[1], eps, eph.HouseSystem.PLACIDUS)
     assert cusps == pytest.approx(eph.houses(JD, *LONDON, eph.HouseSystem.PLACIDUS), abs=1e-9)
     assert eph.houses_info_armc(armc, 69.65, eps, eph.HouseSystem.PLACIDUS).fallback
-    assert eph.house_angles_armc(armc, LONDON[1], eps).mc == pytest.approx(
-        eph.house_angles(JD, *LONDON).mc, abs=1e-9)
+    angles = eph.house_angles_armc(armc, LONDON[1], eps)
+    assert angles.mc == pytest.approx(cusps[9], abs=1e-9)
+    assert angles.ascendant == pytest.approx(cusps[0], abs=1e-9)
     assert eph.houses_armc(float("nan"), LONDON[1], eps) is None
     assert eph.house_angles_armc(armc, 95.0, eps) is None
 
