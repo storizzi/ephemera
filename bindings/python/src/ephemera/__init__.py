@@ -22,7 +22,7 @@ import datetime as _dt
 import math
 import os
 from ctypes import byref, c_double, c_int
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from enum import IntEnum, IntFlag
 from typing import List, NamedTuple, Optional, Tuple, Union
 
@@ -731,7 +731,8 @@ def house_angles_armc(armc: float, lat: float, obliquity: float) -> Optional[Hou
     out = _n.Angles()
     if _lib.eph_house_angles_armc(armc * _RAD, lat * _RAD, obliquity * _RAD, byref(out)) != 0:
         return None
-    return HouseAngles(*(getattr(out, f) * DEG for f, _ in _n.Angles._fields_))
+    # Only the named fields: the struct's trailing `reserved` array is not an angle.
+    return HouseAngles(*(getattr(out, f.name) * DEG for f in fields(HouseAngles)))
 
 
 def house_position(cusps: List[float], lon: float) -> float:
