@@ -698,13 +698,18 @@ def houses(jd_ut: float, lon: float, lat: float,
     return info.cusps if info else None
 
 
+def _house_angles(out) -> HouseAngles:
+    # Only the named fields: the struct's trailing `reserved` array is not an angle.
+    return HouseAngles(*(getattr(out, f.name) * DEG for f in fields(HouseAngles)))
+
+
 def house_angles(jd_ut: float, lon: float, lat: float) -> HouseAngles:
     """Ascendant, MC, ARMC, Vertex, equatorial Ascendant, co-Ascendants and
     polar Ascendant, degrees."""
     out = _n.Angles()
     obs = _observer(lon, lat)
     _lib.eph_house_angles(jd_ut, byref(obs), byref(out))
-    return HouseAngles(*(getattr(out, f) * DEG for f, _ in _n.Angles._fields_))
+    return _house_angles(out)
 
 
 def houses_info_armc(armc: float, lat: float, obliquity: float,

@@ -72,6 +72,12 @@ All notable changes to Ephemera are documented here.
   (Python), `Ephemera.validRange` (Swift); the Kotlin binding does not
   have it yet.  No change to any existing result.
 
+### Fixed
+
+- **Python `house_angles()` raised `TypeError`** on every call: it converted every field of the
+  `eph_angles` struct to degrees, including the `reserved` array. It now reads only the angles.
+  Pinned in `bindings/python/tests/test_ephemera.py`.
+
 ## 1.0.2
 
 ### Documentation

@@ -66,6 +66,9 @@ def test_houses_and_ayanamsa():
     assert eph.asc_mc(JD, *LONDON).asc == pytest.approx(cusps[0], abs=1e-9)
     assert eph.houses_info(JD, 18.96, 69.65, eph.HouseSystem.PLACIDUS) is not None
     assert eph.house_position(cusps, cusps[0] + 1e-9) == pytest.approx(1.0, abs=1e-6)
+    angles = eph.house_angles(JD, *LONDON)
+    assert angles.ascendant == pytest.approx(cusps[0], abs=1e-9)
+    assert angles.mc == pytest.approx(cusps[9], abs=1e-9)
     assert eph.ayanamsa(eph.Ayanamsa.LAHIRI, 2451545.0) == pytest.approx(23.857092325, abs=1e-6)
     assert eph.ayanamsa_name(eph.Ayanamsa.FAGAN_BRADLEY) == "Fagan/Bradley"
     for system in (eph.HouseSystem.SRIPATI, eph.HouseSystem.PULLEN_SD, eph.HouseSystem.PULLEN_SR,
