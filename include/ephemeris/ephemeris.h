@@ -350,8 +350,16 @@ typedef enum {
     EPH_HOUSES_EQUAL_MC,    /* equal from the MC (house 10)                */
     EPH_HOUSES_EQUAL_ARIES, /* equal from 0 Aries                          */
     EPH_HOUSES_MERIDIAN,    /* axial rotation: equal steps of RA from RAMC */
-    EPH_HOUSES_MORINUS      /* equator steps, projected through the
+    EPH_HOUSES_MORINUS,     /* equator steps, projected through the
                                ecliptic poles                              */
+    /* Since 1.1 (definitions and sources in docs/methods.md): */
+    EPH_HOUSES_SRIPATI,     /* midpoints of the Porphyry cusps             */
+    EPH_HOUSES_PULLEN_SD,   /* Pullen sinusoidal delta (Neo-Porphyry)      */
+    EPH_HOUSES_PULLEN_SR,   /* Pullen sinusoidal ratio                     */
+    EPH_HOUSES_CARTER,      /* Carter poli-equatorial                      */
+    EPH_HOUSES_KRUSINSKI,   /* Krusinski-Pisa-Goelzer                      */
+    EPH_HOUSES_APC,         /* Ascendant parallel circle (Knegt)           */
+    EPH_HOUSES_HORIZON      /* azimuthal: the horizon in 30 degree steps   */
 } eph_house_system;
 
 /* House cusps 1..12 as ecliptic longitudes (radians, tropical).  Returns

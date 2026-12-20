@@ -52,6 +52,7 @@ add_library(ephemeris STATIC
     src/uranian.cpp
     src/minor.cpp
     src/horizon.cpp
+    src/houses_more.cpp
     ${EMBED_SRC}
     data/delta_t_data.cpp
 )

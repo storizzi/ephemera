@@ -132,6 +132,12 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
           near(angles.mc, core.houseAngles(t, 25, 50).mc, 1e-9) &&
           core.housesArmc(NaN, 50, eps) === null && core.houseAnglesArmc(armc, 95, eps) === null,
           'housesArmc / houseAnglesArmc');
+    const asc = core.ascMc(2460000.5, 25, 50).asc;
+    const more = [HouseSystem.Sripati, HouseSystem.PullenSD, HouseSystem.PullenSR, HouseSystem.Carter,
+                  HouseSystem.Krusinski, HouseSystem.APC, HouseSystem.Horizon]
+      .map((s) => core.houses(2460000.5, 25, 50, s));
+    check(more.every((c) => c && c.length === 12 && c.every(Number.isFinite)) &&
+          [1, 2, 3, 4, 5].every((i) => near(more[i][0], asc, 1e-9)), 'house systems of 1.1');
   }
   check(core.heliocentricCrossing(Body.Mars, 0, 2451545.0) > 2451545.0, 'heliocentricCrossing');
   // Sidereal solar return (Lahiri), UT in and out.

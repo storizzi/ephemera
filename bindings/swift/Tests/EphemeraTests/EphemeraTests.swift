@@ -52,6 +52,11 @@ final class EphemeraTests: XCTestCase {
         XCTAssertEqual(cusps[0], 25.536293992570464, accuracy: 1e-9)
         XCTAssertEqual(cusps[9], 280.137101405305, accuracy: 1e-9)
         XCTAssertEqual(Ephemera.housePosition(cusps: cusps, longitude: cusps[0] + 1e-9), 1.0, accuracy: 1e-6)
+        for system: Ephemera.HouseSystem in [.sripati, .pullenSD, .pullenSR, .carter, .krusinski, .apc, .horizon] {
+            XCTAssertEqual(Ephemera.houses(jdUT: jd, longitude: -0.1278, latitude: 51.5074, system: system)?.count, 12)
+        }
+        XCTAssertEqual(try XCTUnwrap(Ephemera.houses(jdUT: jd, longitude: -0.1278, latitude: 51.5074, system: .apc))[0],
+                       cusps[0], accuracy: 1e-9)
         XCTAssertEqual(Ephemera.ayanamsa(.lahiri, jdTT: 2451545.0), 23.857092325, accuracy: 1e-6)
         XCTAssertEqual(Ephemera.name(of: Ephemera.Ayanamsa.faganBradley), "Fagan/Bradley")
     }

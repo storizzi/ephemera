@@ -269,6 +269,17 @@ int houses_frame(double ramc, double phi, double eps, int sys,
             }
             break;
         }
+        case EPH_HOUSES_SRIPATI:
+        case EPH_HOUSES_PULLEN_SD:
+        case EPH_HOUSES_PULLEN_SR:
+        case EPH_HOUSES_CARTER:
+        case EPH_HOUSES_KRUSINSKI:
+        case EPH_HOUSES_APC:
+        case EPH_HOUSES_HORIZON: {
+            double porphyry[12];
+            houses_frame(ramc, phi, eps, EPH_HOUSES_PORPHYRY, porphyry);
+            return eph::more_houses(sys, ramc, phi, eps, asc, mc, porphyry, cusps);
+        }
         default:
             return -1;
     }

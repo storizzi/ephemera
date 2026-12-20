@@ -52,6 +52,12 @@ def test_houses_and_ayanamsa():
     assert eph.house_position(cusps, cusps[0] + 1e-9) == pytest.approx(1.0, abs=1e-6)
     assert eph.ayanamsa(eph.Ayanamsa.LAHIRI, 2451545.0) == pytest.approx(23.857092325, abs=1e-6)
     assert eph.ayanamsa_name(eph.Ayanamsa.FAGAN_BRADLEY) == "Fagan/Bradley"
+    for system in (eph.HouseSystem.SRIPATI, eph.HouseSystem.PULLEN_SD, eph.HouseSystem.PULLEN_SR,
+                   eph.HouseSystem.CARTER, eph.HouseSystem.KRUSINSKI, eph.HouseSystem.APC,
+                   eph.HouseSystem.HORIZON):
+        more = eph.houses(JD, *LONDON, system)
+        assert len(more) == 12, system
+    assert eph.houses(JD, *LONDON, eph.HouseSystem.APC)[0] == pytest.approx(cusps[0], abs=1e-9)
 
 
 def test_houses_from_armc():

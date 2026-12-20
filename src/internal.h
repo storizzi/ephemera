@@ -323,6 +323,12 @@ bool uranian_heliocentric(int body, double jd_tt, Vec3& v);
 bool uranian_position(int body, double jd_tt, bool apparent, double& lon,
                       double& lat, double& dist);
 
+/* The house systems of src/houses_more.cpp, from the local sidereal frame
+ * (radians), the Ascendant, the MC and the Porphyry cusps: 0, or -1 for a
+ * system it does not handle. */
+int more_houses(int sys, double ramc, double phi, double eps, double asc,
+                double mc, const double porphyry[12], double cusps[12]);
+
 }  // namespace eph
 
 #endif

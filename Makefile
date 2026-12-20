@@ -11,7 +11,7 @@ CORE_SRC = src/time.cpp src/frames.cpp src/vsop87.cpp src/moon.cpp \
            src/compressed.cpp src/houses.cpp src/asteroids.cpp src/data.cpp \
            src/util.cpp src/ayanamsa.cpp src/search.cpp src/phenomena.cpp \
            src/stars.cpp src/eclipses.cpp src/orbits.cpp src/uranian.cpp src/minor.cpp \
-           src/horizon.cpp data/delta_t_data.cpp
+           src/horizon.cpp src/houses_more.cpp data/delta_t_data.cpp
 LIB_SRC = $(CORE_SRC)
 
 # make NO_ECLIPSES=1 and/or NO_STARS=1 leave those features out (their
