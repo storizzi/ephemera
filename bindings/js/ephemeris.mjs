@@ -69,6 +69,9 @@ export const HouseSystem = Object.freeze({
   WholeSign: 0, Equal: 1, Porphyry: 2, Placidus: 3, Koch: 4, Regiomontanus: 5,
   Campanus: 6, Alcabitius: 7, Topocentric: 8, Vehlow: 9, EqualMC: 10,
   EqualAries: 11, Meridian: 12, Morinus: 13,
+  // Since 1.1.
+  Sripati: 14, PullenSD: 15, PullenSR: 16, Carter: 17, Krusinski: 18, APC: 19,
+  Horizon: 20,
 });
 
 export const OrbitMethod = Object.freeze({ Mean: 0, Osculating: 1 });

@@ -122,6 +122,14 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
   check(polar?.fallback === true && temperate?.fallback === false &&
         temperate.cusps.every((c, i) => c === core.houses(2460000.5, 25, 50, HouseSystem.Placidus)[i]),
         'housesInfo fallback flag');
+  {
+    const asc = core.ascMc(2460000.5, 25, 50).asc;
+    const more = [HouseSystem.Sripati, HouseSystem.PullenSD, HouseSystem.PullenSR, HouseSystem.Carter,
+                  HouseSystem.Krusinski, HouseSystem.APC, HouseSystem.Horizon]
+      .map((s) => core.houses(2460000.5, 25, 50, s));
+    check(more.every((c) => c && c.length === 12 && c.every(Number.isFinite)) &&
+          [1, 2, 3, 4, 5].every((i) => near(more[i][0], asc, 1e-9)), 'house systems of 1.1');
+  }
   check(core.heliocentricCrossing(Body.Mars, 0, 2451545.0) > 2451545.0, 'heliocentricCrossing');
   // Sidereal solar return (Lahiri), UT in and out.
   const natalUt = core.julianDate(1990, 6, 15 + 18.5 / 24);

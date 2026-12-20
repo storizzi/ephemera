@@ -97,6 +97,13 @@ export declare const HouseSystem: {
   readonly EqualAries: 11;
   readonly Meridian: 12;
   readonly Morinus: 13;
+  readonly Sripati: 14;
+  readonly PullenSD: 15;
+  readonly PullenSR: 16;
+  readonly Carter: 17;
+  readonly Krusinski: 18;
+  readonly APC: 19;
+  readonly Horizon: 20;
 };
 export type HouseSystem = (typeof HouseSystem)[keyof typeof HouseSystem];
 

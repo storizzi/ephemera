@@ -26,6 +26,44 @@ Internally it evaluates:
 
 Angles are radians, distances are AU, and time is Julian Date (TT or UT).
 
+## House systems
+
+The house systems of 1.1 (`src/houses_more.cpp`) are computed from their
+published geometric definitions, as unit vectors in the equatorial frame of
+date, from the RAMC, the latitude and the true obliquity:
+
+* **Sripati** (Sripati, *Sripati Paddhati*, 11th century): each cusp is the
+  midpoint of two consecutive Porphyry cusps.
+* **Pullen sinusoidal delta** (W. Pullen, Astrolog 5.x, 1994; also
+  "Neo-Porphyry"): in a quadrant of Q°, the middle house is
+  30° + (Q − 90°)/2 and the outer two 30° + (Q − 90°)/4; where the middle
+  house would be negative it is 0° and the outer two Q/2 each.
+* **Pullen sinusoidal ratio** (W. Pullen, 2016): outer houses r·x and the
+  middle one x, with x(2r + 1) = Q and r³x(2 + r) = 180° − Q, solved for r
+  by bisection.
+* **Carter poli-equatorial** (C. E. O. Carter, *Essays on the Foundations
+  of Astrology*, 1947): the equator in twelve 30° arcs from the
+  Ascendant's right ascension; each cusp is the ecliptic point with that
+  right ascension.
+* **Krusinski–Pisa–Goelzer** (B. Krusinski, 1995): the great circle
+  through the Ascendant and the zenith in twelve 30° arcs (1 at the
+  Ascendant, 10 at the zenith); each point is carried to the ecliptic along
+  its hour circle.
+* **APC, Ascendant parallel circle** (L. Knegt, Werkgemeenschap van
+  Astrologen): the Ascendant's parallel of declination in six equal
+  hour-angle parts above and six below the horizon; each cusp is where the
+  great circle through the north and south points of the horizon and a
+  division point meets the ecliptic.
+* **Horizon** (azimuthal): the horizon in twelve 30° azimuths, 1 due east,
+  10 due south, 7 due west, 4 due north (mirrored on and south of the
+  equator); each cusp is where the vertical circle of that azimuth meets
+  the ecliptic, on that azimuth's side.  Where the MC culminates on the
+  other side of the zenith (in the tropics) the circle of cusps turns by
+  six houses so that cusp 10 stays on the MC's side.
+
+`tests/test_houses.cpp` checks each against its definition (to 0.00001″)
+over 1600–2600 at latitudes up to ±85°.
+
 ## References
 
 * P. Bretagnon, G. Francou, *Astron. Astrophys.* **202**, 309 (1988).

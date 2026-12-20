@@ -282,7 +282,11 @@ eph_houses(jd_ut, &obs, EPH_HOUSES_PORPHYRY, cusps);
 House systems: Whole Sign, Equal (from the Ascendant, the MC or 0°
 Aries), Vehlow, Porphyry, Placidus, Koch, Regiomontanus, Campanus,
 Alcabitius, Topocentric (Polich–Page), Meridian (axial rotation) and
-Morinus, from their standard definitions; no data file is needed.
+Morinus, from their standard definitions, and since 1.1 Sripati, Pullen's
+sinusoidal delta and sinusoidal ratio, Carter's poli-equatorial,
+Krusinski–Pisa–Goelzer, APC (Ascendant parallel circle) and Horizon
+(azimuthal) (definitions in [Methods](methods.md#house-systems)); no data
+file is needed.
 `eph_house_angles` adds the Vertex, the equatorial Ascendant (East
 point), Koch's and Munkasey's co-Ascendants and the polar Ascendant.  They
 match an independent geometric implementation (ERFA sidereal time and

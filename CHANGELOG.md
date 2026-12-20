@@ -2,6 +2,19 @@
 
 All notable changes to Ephemera are documented here.
 
+## Unreleased
+
+### Added
+
+- **Seven more house systems**: Sripati, Pullen sinusoidal delta, Pullen
+  sinusoidal ratio, Carter poli-equatorial, Krusinski–Pisa–Goelzer, APC and
+  Horizon (`EPH_HOUSES_SRIPATI` … `EPH_HOUSES_HORIZON`, 14–20, after the
+  existing constants; definitions and sources in docs/methods.md).  In
+  JavaScript, Python and Swift `HouseSystem` gains the same members.  Swift
+  note: `HouseSystem` is an enum, so a `switch` over it without a `default`
+  needs the new cases.  The Kotlin binding does not have them yet.  No
+  change to any existing result.
+
 ## 1.0.2
 
 ### Documentation

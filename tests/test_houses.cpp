@@ -204,6 +204,95 @@ int main() {
         }
     }
 
+    /* The systems of 1.1, by their definitions: Sripati's cusps halve the
+     * Porphyry houses; Pullen's keep the angles and split each quadrant by
+     * their rules; Carter's are 30 degrees of right ascension apart from the
+     * Ascendant; Krusinski's and APC's have the angles as cusps 1, 4, 7 and
+     * 10; the Horizon system's opposite cusps are opposite, and cusp 10 is
+     * on the MC's side.  At every latitude short of the poles. */
+    {
+        const double eps0 = 23.44 * D2R;
+        double worst[7] = {0};
+        int cases = 0;
+        for (double y = 1600.0; y <= 2600.0; y += 97.0) {
+            const double t = 2451545.0 + (y - 2000.0) * 365.25 + 0.21;
+            for (double lat = -85.0; lat <= 85.0; lat += 5.0) {
+                for (double lon = -170.0; lon < 180.0; lon += 41.0) {
+                    eph_observer ob = {lon * D2R, lat * D2R, 0.0};
+                    double asc, mc, p[12], c[12];
+                    eph_asc_mc(t, &ob, &asc, &mc);
+                    eph_houses(t, &ob, EPH_HOUSES_PORPHYRY, p);
+                    auto err = [&](int k, double a, double b) {
+                        worst[k] = std::fmax(worst[k], std::fabs(wrap180((a - b) * R2D)) * 3600.0);
+                    };
+                    for (int s = EPH_HOUSES_SRIPATI; s <= EPH_HOUSES_HORIZON; ++s) {
+                        if (eph_houses(t, &ob, s, c) != 0) {
+                            std::printf("FAIL: system %d refused at %.0f %.0f\n", s, lat, lon);
+                            fails++;
+                            continue;
+                        }
+                        const int k = s - EPH_HOUSES_SRIPATI;
+                        for (int i = 0; i < 12; ++i)
+                            if (!std::isfinite(c[i])) err(k, 1.0, 0.0);
+                        if (s == EPH_HOUSES_SRIPATI) {
+                            for (int i = 0; i < 12; ++i) {
+                                const double prev = p[(i + 11) % 12];
+                                const double w = std::fmod(p[i] - prev + 4 * PI, 2 * PI);
+                                err(k, c[i], prev + w / 2);
+                            }
+                        } else if (s == EPH_HOUSES_PULLEN_SD || s == EPH_HOUSES_PULLEN_SR) {
+                            for (int q = 0; q < 4; ++q) {
+                                err(k, c[3 * q], p[3 * q]);
+                                const double w = std::fmod(p[(3 * q + 3) % 12] - p[3 * q] + 4 * PI, 2 * PI);
+                                const double s1 = std::fmod(c[3 * q + 1] - c[3 * q] + 4 * PI, 2 * PI);
+                                const double s2 = std::fmod(c[3 * q + 2] - c[3 * q + 1] + 4 * PI, 2 * PI);
+                                if (s == EPH_HOUSES_PULLEN_SD) {
+                                    /* middle = side + (Q - 90)/4 unless clipped at 0 */
+                                    if (s2 > 1e-12) err(k, s2 - s1, (w - PI / 2) / 4);
+                                } else if (w > 0.0) {
+                                    /* r = side/middle: r^3 (2 + r) / (2r + 1) = (180 - Q)/Q */
+                                    const double r = s1 / s2;
+                                    err(k, r * r * r * (2 + r) / (2 * r + 1) * w, PI - w);
+                                }
+                                err(k, 2 * s1 + s2, w); /* the three fill the quadrant */
+                            }
+                        } else if (s == EPH_HOUSES_CARTER) {
+                            const double eps = eph_true_obliquity(t);
+                            err(k, c[0], asc);
+                            for (int i = 0; i < 12; ++i) {
+                                const double ra0 = std::atan2(std::sin(c[i]) * std::cos(eps), std::cos(c[i]));
+                                const double ra1 = std::atan2(std::sin(c[(i + 1) % 12]) * std::cos(eps),
+                                                              std::cos(c[(i + 1) % 12]));
+                                err(k, ra1 - ra0, PI / 6);
+                            }
+                        } else if (s == EPH_HOUSES_KRUSINSKI || s == EPH_HOUSES_APC) {
+                            err(k, c[0], asc);
+                            err(k, c[6], asc + PI);
+                            const double m = std::fabs(wrap180((c[9] - mc) * R2D)) < 90 ? mc : mc + PI;
+                            err(k, c[9], m);
+                            err(k, c[3], m + PI);
+                        } else {
+                            for (int i = 0; i < 6; ++i) err(k, c[i + 6], c[i] + PI);
+                            if (std::fabs(wrap180((c[9] - mc) * R2D)) > 90.0) err(k, 1.0, 0.0);
+                        }
+                        ++cases;
+                    }
+                }
+            }
+        }
+        (void)eps0;
+        static const char* kMore[7] = {"Sripati", "Pullen SD", "Pullen SR", "Carter",
+                                       "Krusinski", "APC", "Horizon"};
+        for (int k = 0; k < 7; ++k) {
+            std::printf("%-14s max %.6f\" off its definition\n", kMore[k], worst[k]);
+            if (worst[k] > 0.001) {
+                std::printf("FAIL: %s\n", kMore[k]);
+                fails++;
+            }
+        }
+        std::printf("1.1 house systems: %d casts\n", cases);
+    }
+
     if (fails == 0) std::printf("All house checks passed.\n");
     return fails == 0 ? 0 : 1;
 }

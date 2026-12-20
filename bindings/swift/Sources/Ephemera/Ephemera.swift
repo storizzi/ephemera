@@ -76,7 +76,9 @@ extension Ephemera {
 
     public enum HouseSystem: Int32, CaseIterable, Sendable {
         case wholeSign = 0, equal, porphyry, placidus, koch, regiomontanus, campanus, alcabitius,
-             topocentric, vehlow, equalMC, equalAries, meridian, morinus
+             topocentric, vehlow, equalMC, equalAries, meridian, morinus,
+             // Since 1.1.
+             sripati, pullenSD, pullenSR, carter, krusinski, apc, horizon
     }
 
     public enum OrbitMethod: Int32, Sendable {
