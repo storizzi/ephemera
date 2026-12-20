@@ -24,7 +24,7 @@ import os
 from ctypes import byref, c_double, c_int
 from dataclasses import dataclass
 from enum import IntEnum, IntFlag
-from typing import List, NamedTuple, Optional, Union
+from typing import List, NamedTuple, Optional, Tuple, Union
 
 from . import _native as _n
 from ._native import lib as _lib
@@ -617,6 +617,16 @@ def heliocentric(body: int, jd_tt: float) -> Optional[Heliocentric]:
     if _lib.eph_heliocentric_tt(body, jd_tt, byref(lon), byref(lat), byref(dist)) != 0:
         return None
     return Heliocentric(lon.value * DEG, lat.value * DEG, dist.value)
+
+
+def valid_range(body: int) -> Optional[Tuple[float, float]]:
+    """(from, to), TT Julian dates where the loaded data gives the body its
+    documented accuracy; None for an unknown body or one whose data is not
+    loaded.  Since 1.1."""
+    a, b = c_double(), c_double()
+    if _lib.eph_valid_range(body, byref(a), byref(b)) != 0:
+        return None
+    return (a.value, b.value)
 
 
 def body_name(body: int) -> str:

@@ -11,7 +11,7 @@ CORE_SRC = src/time.cpp src/frames.cpp src/vsop87.cpp src/moon.cpp \
            src/compressed.cpp src/houses.cpp src/asteroids.cpp src/data.cpp \
            src/util.cpp src/ayanamsa.cpp src/search.cpp src/phenomena.cpp \
            src/stars.cpp src/eclipses.cpp src/orbits.cpp src/uranian.cpp src/minor.cpp \
-           src/horizon.cpp data/delta_t_data.cpp
+           src/horizon.cpp src/coverage.cpp data/delta_t_data.cpp
 LIB_SRC = $(CORE_SRC)
 
 # make NO_ECLIPSES=1 and/or NO_STARS=1 leave those features out (their
@@ -40,7 +40,7 @@ TESTS = $(BUILD)/test_ephemeris $(BUILD)/test_compressed $(BUILD)/test_topocentr
         $(BUILD)/test_lunar_points $(BUILD)/test_time $(BUILD)/test_search \
         $(BUILD)/test_phenomena $(if $(NO_STARS),,$(BUILD)/test_stars) \
         $(if $(NO_ECLIPSES),,$(BUILD)/test_eclipses) $(BUILD)/test_orbits \
-        $(BUILD)/test_uranian $(BUILD)/test_minor $(BUILD)/test_horizon \
+        $(BUILD)/test_uranian $(BUILD)/test_minor $(BUILD)/test_valid_range $(BUILD)/test_horizon \
         $(BUILD)/test_threads $(BUILD)/test_hostile
 
 all: $(LIB) $(BUILD)/ephcliapp $(TESTS)
@@ -83,6 +83,7 @@ test: $(TESTS)
 	$(BUILD)/test_orbits data/eph-full.bin $(wildcard data/de440/de440-*.bin)
 	$(BUILD)/test_uranian data/eph-full.bin
 	$(BUILD)/test_minor data/eph-full.bin data/eph-minor.bin
+	$(BUILD)/test_valid_range data/eph-full.bin data/eph-asteroids.bin data/eph-minor.bin
 	$(BUILD)/test_horizon data/eph-full.bin data/eph-stars.bin
 	$(BUILD)/test_threads data/eph-1as.bin data/eph-asteroids.bin $(if $(NO_STARS),,data/eph-stars.bin) data/eph-minor.bin data/de440/de440-2000.bin
 	$(BUILD)/test_hostile data/eph-1as-chiron.bin $(if $(NO_STARS),,data/eph-stars.bin)
@@ -115,6 +116,9 @@ $(BUILD)/test_phenomena: tests/test_phenomena.cpp tests/phenomena_ref.h $(LIB)
 	$(CXX) $(CXXFLAGS) -Iinclude -Itests $< $(LIB) -lm -o $@
 
 $(BUILD)/test_stars: tests/test_stars.cpp tests/stars_ref.h $(LIB)
+	$(CXX) $(CXXFLAGS) -Iinclude -Itests $< $(LIB) -lm -o $@
+
+$(BUILD)/test_valid_range: tests/test_valid_range.cpp $(LIB)
 	$(CXX) $(CXXFLAGS) -Iinclude -Itests $< $(LIB) -lm -o $@
 
 $(BUILD)/test_minor: tests/test_minor.cpp tests/minor_ref.h $(LIB)

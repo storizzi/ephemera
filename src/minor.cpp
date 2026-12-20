@@ -29,6 +29,16 @@ const MinorRecord* record(int i, const unsigned char** base, const char** pool) 
 
 }  // namespace
 
+bool minor_span(int body, double& t0, double& t1) {
+    const unsigned char* base;
+    const MinorRecord* m = record(body - EPH_MINOR_BASE, &base, nullptr);
+    if (!m) return false;
+    const double* t = reinterpret_cast<const double*>(base + m->data_off);
+    t0 = t[0];
+    t1 = t[m->nseg];
+    return true;
+}
+
 bool is_minor(int body) {
     return body >= EPH_MINOR_BASE && body - EPH_MINOR_BASE < data().nminor;
 }

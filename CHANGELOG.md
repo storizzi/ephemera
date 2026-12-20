@@ -2,6 +2,20 @@
 
 All notable changes to Ephemera are documented here.
 
+## Unreleased
+
+### Added
+
+- **`eph_valid_range`**: the span (TT) over which a body's positions from
+  the loaded data have their documented accuracy — the DE440 correction
+  window for the Sun, Moon and planets (1550–2650), Pluto's and the
+  built-in asteroids' tables, a minor planet's file span, the Moon's for
+  the true node and osculating Lilith, the Earth's for the Uranian points,
+  no limit for the mean points — so an application can refuse or reroute
+  dates outside it.  Bindings: `validRange` (JavaScript), `valid_range`
+  (Python), `Ephemera.validRange` (Swift); the Kotlin binding does not
+  have it yet.  No change to any existing result.
+
 ## 1.0.2
 
 ### Documentation

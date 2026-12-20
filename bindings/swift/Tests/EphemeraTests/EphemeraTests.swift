@@ -32,6 +32,10 @@ final class EphemeraTests: XCTestCase {
         XCTAssertNil(Ephemera.position(.ceres, jdUT: jd))
         XCTAssertEqual(Ephemera.heliocentric(.earth, jdTT: Ephemera.utToTT(jd))!.distance, 0.983, accuracy: 0.001)
         XCTAssertEqual(Ephemera.name(of: .moon), "Moon")
+        let r = try XCTUnwrap(Ephemera.validRange(.uranus))
+        XCTAssertEqual(r.from, 2287184.5, accuracy: 30)
+        XCTAssertEqual(r.to, 2688976.5, accuracy: 30)
+        XCTAssertEqual(Ephemera.validRange(.meanNode)?.from, -.infinity)
     }
 
     func testHousesAndAyanamsa() throws {

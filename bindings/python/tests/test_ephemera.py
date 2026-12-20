@@ -40,6 +40,10 @@ def test_built_in_positions():
     assert eph.position(eph.Body.CERES, JD) is None  # needs eph-asteroids.bin
     assert eph.heliocentric(eph.Body.EARTH, eph.ut_to_tt(JD)).distance == pytest.approx(0.983, abs=0.001)
     assert eph.body_name(eph.Body.MOON) == "Moon"
+    start, end = eph.valid_range(eph.Body.URANUS)
+    assert abs(start - 2287184.5) < 30 and abs(end - 2688976.5) < 30
+    assert eph.valid_range(eph.Body.MEAN_NODE) == (-math.inf, math.inf)
+    assert eph.valid_range(-5) is None
 
 
 def test_houses_and_ayanamsa():

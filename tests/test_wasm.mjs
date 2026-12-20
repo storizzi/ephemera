@@ -122,6 +122,12 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
   check(polar?.fallback === true && temperate?.fallback === false &&
         temperate.cusps.every((c, i) => c === core.houses(2460000.5, 25, 50, HouseSystem.Placidus)[i]),
         'housesInfo fallback flag');
+  {
+    const r = core.validRange(Body.Uranus);
+    check(r && Math.abs(r.from - 2287184.5) < 30 && Math.abs(r.to - 2688976.5) < 30 &&
+          core.validRange(Body.MeanNode).from === -Infinity && core.validRange(-5) === null,
+          `validRange ${JSON.stringify(r)}`);
+  }
   check(core.heliocentricCrossing(Body.Mars, 0, 2451545.0) > 2451545.0, 'heliocentricCrossing');
   // Sidereal solar return (Lahiri), UT in and out.
   const natalUt = core.julianDate(1990, 6, 15 + 18.5 / 24);

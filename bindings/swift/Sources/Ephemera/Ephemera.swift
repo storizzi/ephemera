@@ -519,6 +519,16 @@ extension Ephemera {
         return string(eph_body_name(body(b)))
     }
 
+    /// TT Julian dates where the loaded data gives the body its documented
+    /// accuracy (-infinity/infinity for the mean node and Lilith); nil for an
+    /// unknown body or one whose data is not loaded.  Since 1.1.
+    public static func validRange(_ b: Body) -> (from: Double, to: Double)? {
+        ready()
+        var from = 0.0, to = 0.0
+        guard eph_valid_range(body(b), &from, &to) == 0 else { return nil }
+        return (from, to)
+    }
+
     /// Apparent position seen from a place (east longitude and latitude in
     /// degrees, elevation in metres).
     public static func topocentric(_ b: Body, jdUT: Double, longitude: Double, latitude: Double,
