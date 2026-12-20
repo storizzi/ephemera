@@ -39,7 +39,8 @@ bool span(int body, double& t0, double& t1) {
         case EPH_EARTH: return correction_span(EPH_EARTH, t0, t1);
         case EPH_MOON:
         case EPH_TRUE_NODE:
-        case EPH_OSCU_LILITH: return correction_span(10, t0, t1);
+        case EPH_OSCU_LILITH:
+        case EPH_INTP_LILITH: return correction_span(10, t0, t1);
         case EPH_MEAN_NODE:
         case EPH_MEAN_LILITH:
             t0 = -HUGE_VAL;

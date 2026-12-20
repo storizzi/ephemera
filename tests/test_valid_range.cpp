@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     check(eph_load_file(argv[1]) == 0, "load series");
     const double y1550 = 2287184.5, y2650 = 2688976.5;
     for (int body : {EPH_SUN, EPH_MOON, EPH_MERCURY, EPH_VENUS, EPH_EARTH, EPH_MARS, EPH_JUPITER,
-                     EPH_SATURN, EPH_URANUS, EPH_NEPTUNE, EPH_TRUE_NODE, EPH_OSCU_LILITH,
+                     EPH_SATURN, EPH_URANUS, EPH_NEPTUNE, EPH_TRUE_NODE, EPH_OSCU_LILITH, EPH_INTP_LILITH,
                      EPH_CUPIDO, EPH_POSEIDON}) {
         a = b = 0.0;
         if (eph_valid_range(body, &a, &b) != 0 || std::fabs(a - y1550) > 30.0 ||
