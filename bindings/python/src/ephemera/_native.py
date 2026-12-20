@@ -135,6 +135,7 @@ _SIGNATURES = {
     "eph_heliocentric_tt": (I, [I, D, PD, PD, PD]),
     "eph_position_topocentric_ut": (I, [I, D, POBS, PPOS]),
     "eph_body_name": (c_char_p, [I]),
+    "eph_valid_range": (I, [I, PD, PD]),
     # sidereal zodiac and houses
     "eph_ayanamsa": (D, [I, D]),
     "eph_ayanamsa_name": (c_char_p, [I]),

@@ -367,6 +367,10 @@ export interface Ephemeris {
     { longitude: number; latitude: number; distance: number } | null;
   /** "Sun", "Moon", ... */
   bodyName(body: Body): string;
+  /** TT Julian dates where the loaded data gives the body its documented
+   *  accuracy (-Infinity/Infinity for the mean node and Lilith); null for an
+   *  unknown body or one whose data is not loaded.  Since 1.1. */
+  validRange(body: Body): { from: number; to: number } | null;
   topocentric(body: Body, jdUt: number, lon: number, lat: number, elevationM?: number): Position | null;
 
   ascMc(jdUt: number, lon: number, lat: number): { asc: number; mc: number };

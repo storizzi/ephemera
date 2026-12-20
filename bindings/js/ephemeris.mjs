@@ -325,6 +325,13 @@ function wrapInstance(instance) {
       return { longitude: lon * DEG, latitude: lat * DEG, distance };
     },
     bodyName: (body) => cString(e.eph_body_name(body)),
+    // { from, to } (TT Julian dates) where the loaded data gives the body its
+    // documented accuracy (since 1.1); null for an unknown body or no data.
+    validRange(body) {
+      if (e.eph_valid_range(body, scratch, scratch + 8) !== 0) return null;
+      const [from, to] = f64(scratch, 2);
+      return { from, to };
+    },
     topocentric(body, jdUt, lonDeg, latDeg, elevationM = 0) {
       const obs = writeObserver(lonDeg, latDeg, elevationM);
       return readPosition(e.eph_position_topocentric_ut(body, jdUt, obs, scratch));

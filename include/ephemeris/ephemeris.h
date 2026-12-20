@@ -434,6 +434,18 @@ double eph_house_position(const double cusps[12], double longitude);
 
 const char* eph_body_name(int body);
 
+/* The span (TT Julian dates) over which a body's positions from the loaded
+ * data have the accuracy of docs/accuracy.md: for the Sun, Moon and planets
+ * the window of their DE440 corrections (1550-2650), for Pluto and the
+ * built-in asteroids their tables, for a minor planet its file's span, for
+ * the true node and osculating Lilith the Moon's, for the Uranian points
+ * the Earth's; the mean node and mean Lilith have no limit (-HUGE_VAL,
+ * HUGE_VAL).  Outside the span the position functions may still answer
+ * (from the series alone) but with no stated accuracy.  Returns 0, or -1
+ * for an unknown body or one whose data is not loaded.  Either output
+ * pointer may be NULL.  Since 1.1. */
+int eph_valid_range(int body, double* jd_tt_from, double* jd_tt_to);
+
 /* ---- phenomena ------------------------------------------------------- */
 
 typedef struct {

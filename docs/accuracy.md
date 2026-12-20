@@ -53,6 +53,8 @@ file is comparable to Swiss Ephemeris' Moshier mode in size and better
 for the Moon and the outer planets (Moshier, 1850–2140: Moon 3.2",
 Neptune 2.1", Pluto 2.5" max).  Outside 1550–2650 positions come from the
 series alone and degrade gradually (Pluto has no data there).
+`eph_valid_range(body, &from, &to)` (since 1.1) gives each body's span for
+the data loaded, so a caller can tell when a date leaves it.
 
 ### Where the remaining error comes from
 

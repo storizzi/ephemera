@@ -317,6 +317,7 @@ bool is_minor(int body);
 bool minor_heliocentric(int body, double jd, Vec3& v);
 bool minor_heliocentric_state(int body, double jd, State& s);
 bool minor_info(int body, double& h, double& g, double& radius, double& q);
+bool minor_span(int body, double& t0, double& t1);
 
 /* The Uranian points (src/uranian.cpp): heliocentric ecliptic of date
  * (AU), and geocentric positions. */

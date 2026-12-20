@@ -54,6 +54,7 @@ add_library(ephemeris STATIC
     src/horizon.cpp
     src/houses_more.cpp
     src/apsides.cpp
+    src/coverage.cpp
     ${EMBED_SRC}
     data/delta_t_data.cpp
 )
@@ -155,6 +156,10 @@ if(EPHEMERIS_BUILD_TESTS)
                  ${DATA}/eph-minor.bin ${CMAKE_CURRENT_BINARY_DIR}/eph-minor-subset.bin)
         set_tests_properties(minor_subset PROPERTIES DEPENDS minor_subset_make)
     endif()
+    add_executable(test_valid_range tests/test_valid_range.cpp)
+    target_link_libraries(test_valid_range PRIVATE ephemeris)
+    add_test(NAME valid_range COMMAND test_valid_range ${DATA}/eph-full.bin
+             ${DATA}/eph-asteroids.bin ${DATA}/eph-minor.bin)
 
     add_executable(test_uranian tests/test_uranian.cpp)
     target_link_libraries(test_uranian PRIVATE ephemeris)

@@ -333,6 +333,20 @@ definition carried by IAU 2006 precession.  (Earlier versions of this
 library used 23°51'11.6" for Lahiri at J2000; the official value is
 23°51'25.53".)
 
+### Where the data is valid
+
+`eph_valid_range(body, &from, &to)` gives the TT Julian dates between which
+the loaded data gives a body the accuracy of [Accuracy](accuracy.md): the
+window of the DE440 corrections for the Sun, Moon and planets (1550–2650),
+the tables of Pluto and of the built-in asteroids, each minor planet's file
+span, the Moon's window for the true node and osculating Lilith, the
+Earth's for the Uranian points, and no limit for the mean node and mean
+Lilith.  Positions outside it are still returned where the series allow,
+with no stated accuracy; an application that must not use them checks the
+range first (`validRange` in JavaScript, `valid_range` in Python,
+`Ephemera.validRange` in Swift).  It returns -1 for an unknown body or one
+whose data is not loaded.
+
 ## Lunar nodes and Lilith
 
 `EPH_MEAN_NODE`, `EPH_TRUE_NODE`, `EPH_MEAN_LILITH` and `EPH_OSCU_LILITH`

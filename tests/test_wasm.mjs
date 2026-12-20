@@ -150,6 +150,10 @@ compare(withChiron, 'ephemeris-1as-chiron.wasm');
           back.year === 1917 && back.month === 10 && back.day === 25 &&
           core.calendarDate(core.julianDate(1500, 3, 1, Calendar.Gregorian)).day === 20 &&
           Number.isNaN(core.julianDate(2000, 1, 1, 9)), 'calendars');
+    const r = core.validRange(Body.Uranus);
+    check(r && Math.abs(r.from - 2287184.5) < 30 && Math.abs(r.to - 2688976.5) < 30 &&
+          core.validRange(Body.MeanNode).from === -Infinity && core.validRange(-5) === null,
+          `validRange ${JSON.stringify(r)}`);
   }
   check(core.heliocentricCrossing(Body.Mars, 0, 2451545.0) > 2451545.0, 'heliocentricCrossing');
   // Sidereal solar return (Lahiri), UT in and out.
